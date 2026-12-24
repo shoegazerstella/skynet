@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3a76f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#123f4d" media="(prefers-color-scheme: dark)">
 <title>Skynet: say it, and it clicks it</title>
 <meta name="description" content="A free, open source Mac app that clicks what you ask for, by voice or by typing. The model runs on your Mac.">
 <meta property="og:title" content="Skynet">
@@ -10,10 +13,18 @@
 <meta property="og:image" content="https://shoegazerstella.github.io/skynet/demo.jpg">
 <link rel="icon" href="icon.svg">
 <style>
-:root { --peach: #f3a76f; --cream: #fff1df; --teal: #0d3643; --mist: #bcd3d8; --fox: #e9662a; --panel: #28202b; --frame: #cf1233; }
+:root {
+  color-scheme: light dark;
+  --cream: #fff1df; --mist: #bcd3d8; --fox: #e9662a; --panel: #28202b;
+  --top: #f3a76f; --text: #0d3643; --low: #0d3643; --empty: #1d4b59;
+  --button: #0d3643; --button-hover: #07242e; --button-text: #fff1df; --frame: #cf1233;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --top: #123f4d; --text: #fff1df; --low: #08212a; --empty: #173e4a; --fox: #f47b3c; --button: #f3a76f; --button-hover: #ffbd8a; --button-text: #0b2b36; --frame: #ff4b5c; }
+}
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--teal); }
-body { position: relative; background: var(--peach); color: var(--teal); font: 500 1.125rem/1.5 ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif; }
+html { background: var(--low); -webkit-text-size-adjust: 100%; }
+body { position: relative; background: var(--top); color: var(--text); font: 500 1.125rem/1.5 ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif; }
 .wrap { width: min(66rem, 100% - 2.5rem); margin-inline: auto; }
 a { color: inherit; text-underline-offset: .2em; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; }
@@ -24,26 +35,28 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
 h1 { font-size: clamp(3rem, 8vw, 6rem); font-weight: 900; line-height: .95; letter-spacing: -.03em; text-wrap: balance; margin: .75rem 0 1.5rem; }
 .lead { max-width: 30ch; font-size: 1.375rem; line-height: 1.35; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2.25rem; margin-top: 2.25rem; }
-.download { background: var(--teal); color: var(--cream); font-size: 1.375rem; font-weight: 800; text-decoration: none; padding: .8em 1.4em; border-radius: 14px; }
-.download:hover { background: #07242e; }
+.download { background: var(--button); color: var(--button-text); font-size: 1.375rem; font-weight: 800; text-decoration: none; padding: .8em 1.4em; border-radius: 14px; }
+.download:hover { background: var(--button-hover); }
 .source { font-weight: 700; }
 .needs { margin-top: 1.75rem; font-size: 1rem; }
 .fox { display: block; width: 100%; height: auto; }
 
-.below { background: linear-gradient(var(--peach) 14rem, var(--teal) 14rem); color: var(--cream); padding-bottom: 7.5rem; }
-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: var(--teal); box-shadow: 0 1.5rem 4rem -1rem #04141c; }
+.below { background: linear-gradient(var(--top) 14rem, var(--low) 14rem); color: var(--cream); padding-bottom: 7.5rem; }
+video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: var(--low); box-shadow: 0 1.5rem 4rem -1rem #04141c; }
 .caption { margin-top: 1rem; font-size: 1rem; color: var(--mist); }
 
 .numbers { display: grid; grid-template-columns: minmax(0, 27rem) 1fr; align-items: center; gap: 3rem 5rem; padding-block: 5.5rem; }
 .dots { display: grid; grid-template-columns: repeat(10, 1fr); gap: .55rem; }
-.dots i { aspect-ratio: 1; border-radius: 50%; background: #1d4b59; transition: background .3s, scale .3s; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: var(--empty); transition: background .3s, scale .3s; }
 .dots i.before { background: var(--cream); }
 .dots i.after { background: var(--fox); }
 .dots.play i.after { animation: pop .4s backwards; animation-delay: var(--d); }
 .dots.play i.before { animation: pop .4s backwards; animation-delay: var(--d); }
-@keyframes pop { from { background: #1d4b59; scale: .4; } 60% { scale: 1.2; } }
+@keyframes pop { from { background: var(--empty); scale: .4; } 60% { scale: 1.2; } }
 .big { font-size: clamp(5rem, 13vw, 9rem); font-weight: 900; line-height: .85; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 .what { font-size: 1.375rem; line-height: 1.35; margin-top: 1rem; }
+.legend { display: flex; margin-top: .5rem; flex-wrap: wrap; gap: 0 1.25rem; }
+.legend span { white-space: nowrap; }
 .key { display: inline-block; width: .8em; height: .8em; border-radius: 50%; margin-right: .3em; }
 .small { display: flex; gap: 3rem; margin-top: 2.5rem; }
 .small b { display: block; font-size: 2.75rem; font-weight: 900; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
@@ -53,20 +66,39 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; font-size: 1rem; color
 /* The same two things you see in the app: a frame on the control, and a panel above the Dock. */
 .frame { position: absolute; border: 4px solid var(--frame); border-radius: 5px; pointer-events: none; opacity: 0; transition: left .5s, top .5s, width .5s, height .5s, opacity .3s; transition-timing-function: cubic-bezier(.3, .8, .3, 1); }
 .frame.on { opacity: 1; }
-.panel { position: fixed; bottom: 1.25rem; left: 50%; translate: -50%; display: flex; align-items: center; gap: .5rem; max-width: calc(100% - 1.5rem); background: var(--panel); color: var(--cream); border-radius: 20px; padding: .6rem .6rem .6rem 1.25rem; font-size: 1rem; box-shadow: 0 .75rem 2.5rem #04141c99; }
+.panel { position: fixed; bottom: max(1.25rem, env(safe-area-inset-bottom)); inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 1rem); display: flex; align-items: center; gap: .5rem; background: var(--panel); color: var(--cream); border-radius: 20px; padding: .6rem .6rem .6rem 1.25rem; font-size: 1rem; box-shadow: 0 .75rem 2.5rem #04141c99; }
 .panel p { white-space: nowrap; margin-right: .5rem; min-width: 6.5rem; }
 .panel button { background: #463a4b; border-radius: 12px; padding: .5rem .9rem; font-weight: 600; white-space: nowrap; }
 .panel button:hover { background: #5a4b60; }
 
 @media (max-width: 52rem) {
-  .hero { grid-template-columns: 1fr; padding-block: 1.5rem 2.5rem; }
-  .fox { grid-row: 1; width: 11rem; margin-left: -.5rem; }
-  .below { background: linear-gradient(var(--peach) 6rem, var(--teal) 6rem); }
-  .numbers { grid-template-columns: 1fr; padding-block: 3.5rem; }
-  .dots { grid-template-columns: repeat(20, 1fr); gap: .3rem; }
-  .panel { padding: .5rem; font-size: .9375rem; }
+  .hero { grid-template-columns: 1fr; padding-block: 1.25rem 2.25rem; }
+  .fox { grid-row: 1; width: min(48vw, 15rem); margin-left: -.5rem; }
+  h1 { margin: .5rem 0 1rem; }
+  .lead { font-size: 1.25rem; }
+  .needs { margin-top: 1.25rem; }
+  .below { background: linear-gradient(var(--top) 6rem, var(--low) 6rem); padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+  .numbers { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 2.25rem; padding-block: 3.5rem; }
+  .dots { grid-template-columns: repeat(20, 1fr); }
+  .small { gap: 2.5rem; margin-top: 2rem; }
+  footer { flex-direction: column; }
+  footer a { padding-block: .35rem; }
   .panel p { display: none; }
-  .panel button { padding: .55rem .8rem; }
+  .panel { padding: .45rem; font-size: 1rem; }
+  .panel button { min-height: 2.75rem; padding: .5rem .9rem; }
+}
+@media (max-width: 34rem) {
+  .wrap { width: calc(100% - 2rem); }
+  h1 { font-size: 16.5vw; }
+  .actions { flex-direction: column; align-items: stretch; gap: .5rem; margin-top: 1.5rem; }
+  .download { text-align: center; }
+  .source { text-align: center; padding-block: .75rem; }
+  .needs { text-align: center; margin-top: .25rem; }
+  video { border-radius: 14px; }
+  .big { font-size: 34vw; }
+  .dots { grid-template-columns: repeat(10, 1fr); gap: 1.6vw; }
+  .panel { gap: .3rem; font-size: min(.9375rem, 3.9vw); }
+  .panel button { padding: .5rem min(.5rem, 1.6vw); }
 }
 @media (prefers-reduced-motion: reduce) { .frame { transition: none; } .dots i { animation: none !important; } }
 </style>
@@ -102,7 +134,8 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; font-size: 1rem; color
     <div class="dots" role="img" aria-label="100 test windows: 40 right before training, 74 right after"><i class="before" style="--d:0ms"></i><i class="before" style="--d:18ms"></i><i class="before" style="--d:36ms"></i><i class="before" style="--d:54ms"></i><i class="before" style="--d:72ms"></i><i class="before" style="--d:90ms"></i><i class="before" style="--d:108ms"></i><i class="before" style="--d:126ms"></i><i class="before" style="--d:144ms"></i><i class="before" style="--d:162ms"></i><i class="before" style="--d:180ms"></i><i class="before" style="--d:198ms"></i><i class="before" style="--d:216ms"></i><i class="before" style="--d:234ms"></i><i class="before" style="--d:252ms"></i><i class="before" style="--d:270ms"></i><i class="before" style="--d:288ms"></i><i class="before" style="--d:306ms"></i><i class="before" style="--d:324ms"></i><i class="before" style="--d:342ms"></i><i class="before" style="--d:360ms"></i><i class="before" style="--d:378ms"></i><i class="before" style="--d:396ms"></i><i class="before" style="--d:414ms"></i><i class="before" style="--d:432ms"></i><i class="before" style="--d:450ms"></i><i class="before" style="--d:468ms"></i><i class="before" style="--d:486ms"></i><i class="before" style="--d:504ms"></i><i class="before" style="--d:522ms"></i><i class="before" style="--d:540ms"></i><i class="before" style="--d:558ms"></i><i class="before" style="--d:576ms"></i><i class="before" style="--d:594ms"></i><i class="before" style="--d:612ms"></i><i class="before" style="--d:630ms"></i><i class="before" style="--d:648ms"></i><i class="before" style="--d:666ms"></i><i class="before" style="--d:684ms"></i><i class="before" style="--d:702ms"></i><i class="after" style="--d:1100ms"></i><i class="after" style="--d:1130ms"></i><i class="after" style="--d:1160ms"></i><i class="after" style="--d:1190ms"></i><i class="after" style="--d:1220ms"></i><i class="after" style="--d:1250ms"></i><i class="after" style="--d:1280ms"></i><i class="after" style="--d:1310ms"></i><i class="after" style="--d:1340ms"></i><i class="after" style="--d:1370ms"></i><i class="after" style="--d:1400ms"></i><i class="after" style="--d:1430ms"></i><i class="after" style="--d:1460ms"></i><i class="after" style="--d:1490ms"></i><i class="after" style="--d:1520ms"></i><i class="after" style="--d:1550ms"></i><i class="after" style="--d:1580ms"></i><i class="after" style="--d:1610ms"></i><i class="after" style="--d:1640ms"></i><i class="after" style="--d:1670ms"></i><i class="after" style="--d:1700ms"></i><i class="after" style="--d:1730ms"></i><i class="after" style="--d:1760ms"></i><i class="after" style="--d:1790ms"></i><i class="after" style="--d:1820ms"></i><i class="after" style="--d:1850ms"></i><i class="after" style="--d:1880ms"></i><i class="after" style="--d:1910ms"></i><i class="after" style="--d:1940ms"></i><i class="after" style="--d:1970ms"></i><i class="after" style="--d:2000ms"></i><i class="after" style="--d:2030ms"></i><i class="after" style="--d:2060ms"></i><i class="after" style="--d:2090ms"></i><i style="--d:2120ms"></i><i style="--d:2150ms"></i><i style="--d:2180ms"></i><i style="--d:2210ms"></i><i style="--d:2240ms"></i><i style="--d:2270ms"></i><i style="--d:2300ms"></i><i style="--d:2330ms"></i><i style="--d:2360ms"></i><i style="--d:2390ms"></i><i style="--d:2420ms"></i><i style="--d:2450ms"></i><i style="--d:2480ms"></i><i style="--d:2510ms"></i><i style="--d:2540ms"></i><i style="--d:2570ms"></i><i style="--d:2600ms"></i><i style="--d:2630ms"></i><i style="--d:2660ms"></i><i style="--d:2690ms"></i><i style="--d:2720ms"></i><i style="--d:2750ms"></i><i style="--d:2780ms"></i><i style="--d:2810ms"></i><i style="--d:2840ms"></i><i style="--d:2870ms"></i></div>
     <div>
       <p class="big"><span id="score">74</span>%</p>
-      <p class="what">right buttons, in 100 windows from apps it had never seen.<br><i class="key" style="background:var(--cream)"></i>40% before our training <i class="key" style="background:var(--fox);margin-left:.8em"></i>74% after</p>
+      <p class="what">right buttons, in 100 windows from apps it had never seen.</p>
+      <p class="legend"><span><i class="key" style="background:var(--cream)"></i>40% before our training</span><span><i class="key" style="background:var(--fox)"></i>74% after</span></p>
       <div class="small">
         <p><b>0.6 s</b><span>to choose a button</span></p>
         <p><b>0</b><span>screenshots leave your Mac</span></p>
@@ -121,8 +154,8 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; font-size: 1rem; color
 <div class="frame" aria-hidden="true"></div>
 <div class="panel" role="group" aria-label="Try a command">
   <p id="status" role="status">Try a command</p>
-  <button data-target="demo">“Play the demo”</button>
-  <button data-target="download">“Download”</button>
+  <button data-target="demo">“Play demo”</button>
+  <button data-target="download" id="say-download">“Download”</button>
   <button data-target="source">“See the code”</button>
 </div>
 <script>
@@ -136,6 +169,16 @@ function place() {
 place();
 setTimeout(() => frame.classList.add("on"), calm ? 0 : 600);
 new ResizeObserver(place).observe(document.body);
+// The app does not run on a phone: there, the button shares the link to this page instead.
+if (navigator.maxTouchPoints > 1 && navigator.share && !matchMedia("(any-pointer: fine)").matches) {
+  const get = document.getElementById("download");
+  get.textContent = "Send it to your Mac";
+  document.getElementById("say-download").textContent = "“Send it”";
+  get.addEventListener("click", e => {
+    e.preventDefault();
+    navigator.share({ title: "Skynet", url: location.origin + location.pathname }).catch(() => {});
+  });
+}
 document.querySelectorAll(".panel button").forEach(b => b.addEventListener("click", () => {
   clearTimeout(timer);
   target = document.getElementById(b.dataset.target);
