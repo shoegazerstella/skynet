@@ -127,3 +127,11 @@ def test_disabled_commands_are_explained(monkeypatch):
     assert found and menus.usable(found, window, False) is None
     with pytest.raises(menus.UIError, match="not available"):
         menus.usable(found, window, True)
+
+
+@pytest.mark.parametrize("said,button", [
+    ("Remove this file", "OK"), ("Can you remove the bookmark?", "OK"), ("click the first button", "Remove from Favorites…"),
+    ("click the first button", "Rimuovi")])
+def test_remove_always_asks(said, button):
+    assert assist.is_risky(hf.command(said), {"name": button})
+    assert assist.menu_risky(hf.command(said), {"path": ("Edit", button), "english": button.lower()})
