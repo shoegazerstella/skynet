@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skynet: say it, and it clicks it</title>
+<meta name="description" content="A free, open source Mac app that clicks what you ask for, by voice or by typing. The model runs on your Mac.">
+<meta property="og:title" content="Skynet">
+<meta property="og:description" content="Say it, and it clicks it. A free, open source Mac app.">
+<meta property="og:image" content="https://shoegazerstella.github.io/skynet/demo.jpg">
+<link rel="icon" href="icon.svg">
+<style>
+:root { --fox: #ff7a2f; --ink: #1b1210; --cream: #fff3e2; --teal: #0b3a48; --panel: #28202b; --frame: #c4122f; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--fox); color: var(--ink); font: 500 1.125rem/1.5 ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif; }
+main, footer { width: min(68rem, 100% - 2.5rem); margin-inline: auto; }
+a { color: inherit; text-underline-offset: .2em; }
+a:focus-visible, video:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+
+.hero { display: grid; grid-template-columns: 1fr minmax(0, 23rem); align-items: center; gap: 1rem 3rem; padding-block: 3.5rem 4rem; }
+.name { font-size: 1.375rem; font-weight: 700; }
+h1 { font-size: clamp(3.25rem, 9.5vw, 7rem); font-weight: 900; line-height: .92; letter-spacing: -.035em; text-wrap: balance; margin: .75rem 0 1.5rem; }
+.lead { max-width: 34ch; font-size: 1.3125rem; line-height: 1.4; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2rem; margin-top: 2.25rem; }
+.target { position: relative; }
+.download { display: block; background: var(--ink); color: var(--cream); font-size: 1.375rem; font-weight: 700; text-decoration: none; padding: .85em 1.4em; border-radius: 14px; }
+.download:hover { background: #000; }
+.target::after { content: ""; position: absolute; inset: -9px; border: 4px solid var(--frame); border-radius: 4px; pointer-events: none; animation: found .35s 1.5s ease-out backwards; }
+.source { font-weight: 700; }
+.needs { margin-top: 1.5rem; font-size: 1rem; max-width: 46ch; }
+
+.fox { justify-self: center; text-align: center; }
+.fox svg { display: block; width: 100%; height: auto; }
+.heard { display: inline-block; background: var(--panel); color: #fff; border-radius: 18px; padding: .7rem 1.4rem; line-height: 1.35; text-align: left; animation: heard .4s .5s ease-out backwards; }
+.heard span { display: block; font-size: .9375rem; color: #c9bfcc; }
+
+@keyframes found { from { opacity: 0; inset: -34px; } }
+@keyframes heard { from { opacity: 0; transform: scale(.9); } }
+
+video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 20px; background: var(--teal); }
+.caption { margin-top: .85rem; font-size: 1rem; }
+
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 3rem; padding-block: 4rem; }
+h2 { font-size: 1.5rem; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; margin-bottom: .5rem; }
+footer { padding-block: 1.5rem 3rem; display: flex; flex-wrap: wrap; gap: .5rem 2rem; font-size: 1rem; }
+
+@media (max-width: 52rem) {
+  .hero { grid-template-columns: 1fr; padding-block: 2rem 3rem; }
+  .fox { grid-row: 1; justify-self: start; display: flex; align-items: center; gap: .5rem; }
+  .fox svg { width: 7rem; flex: none; }
+  .facts { grid-template-columns: 1fr; padding-block: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) { .target::after, .heard { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <p class="name">Skynet</p>
+      <h1>Say it, and it clicks it.</h1>
+      <p class="lead">A free Mac app that looks at a window and clicks what you ask for, by voice or by typing.</p>
+      <div class="actions">
+        <div class="target"><a class="download" href="https://github.com/shoegazerstella/skynet/releases/latest/download/Skynet.zip">Download for Mac</a></div>
+        <a class="source" href="https://github.com/shoegazerstella/skynet">See the code on GitHub</a>
+      </div>
+      <p class="needs">Needs Apple Silicon, macOS 26 and 7 GB of free space. The app is a 270 MB download; the first start adds the 4.5 GB model.</p>
+    </div>
+    <div class="fox" aria-hidden="true">
+      <svg viewBox="170 215 710 580"><g transform="translate(520 528) rotate(-108) scale(.86)" stroke-linejoin="round">
+        <path d="M-50 110C-72 240-30 330 62 384 108 316 100 210 50 110Z" fill="#7a2e0e"/><path d="M-20 300C0 340 30 366 62 384 88 346 98 302 95 256 66 296 26 312-20 300Z" fill="#fff3e2"/>
+        <path d="M0-330 262 226 0 116-262 226Z" fill="#0b3a48" stroke="#0b3a48" stroke-width="48"/>
+        <path d="M0-330 112-92C78-40 34 20 0 112-34 20-78-40-112-92Z" fill="#fff3e2" stroke="#fff3e2" stroke-width="10"/>
+        <path d="M156 86 232 198 128 152ZM-156 86-232 198-128 152Z" fill="#ff7a2f" stroke="#ff7a2f" stroke-width="18"/>
+        <circle cy="-318" r="42" fill="#1b1210"/><circle cx="98" cy="8" r="23" fill="#fff3e2"/><circle cx="-98" cy="8" r="23" fill="#fff3e2"/></g></svg>
+      <p class="heard">“Click download”<span>Click “Download for Mac”</span></p>
+    </div>
+  </section>
+
+  <video controls playsinline preload="metadata" poster="demo.jpg" src="demo.mp4" aria-label="Demo, 47 seconds: by voice, Skynet opens the browser, searches red fox on Wikipedia and calculates 7 times 6"></video>
+  <p class="caption">A real recording in one take, with a generated voice. The waits are shortened.</p>
+
+  <section class="facts">
+    <div><h2>It stays on your Mac</h2><p>The model, the screenshots and the speech recognition run on your Mac. Only what you ask to look up goes to the web.</p></div>
+    <div><h2>It makes mistakes</h2><p>It is an experiment: 74% of its answers were right in our test. It starts in test mode, which shows its choice and never clicks.</p></div>
+    <div><h2>macOS will block it once</h2><p>The app is not notarized by Apple. After the first try, press Open Anyway in System Settings, under Privacy &amp; Security.</p></div>
+  </section>
+</main>
+<footer>
+  <a href="https://github.com/shoegazerstella/skynet#install">How to install it</a>
+  <a href="https://huggingface.co/shoegazerstella/skynet-qwen3.5-2b">The model (non-commercial use)</a>
+  <span>The demo shows Wikipedia’s <a href="https://en.wikipedia.org/wiki/Red_fox">Red fox</a>, CC BY-SA</span>
+</footer>
+</body>
+</html>
