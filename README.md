@@ -26,7 +26,7 @@ The model is saved in `~/Library/Application Support/Skynet`. To remove everythi
 
 **Voice** is in English and uses Apple's on-device speech recognition: install English in **System Settings > Keyboard > Dictation**. In this mode Skynet acts without asking, unless it is unsure or the action looks risky. Move the mouse to take over. Read [how it decides](docs/assistant.md) before you use it with real clicks.
 
-The only thing that leaves your Mac is what you ask to look up: "search the weather in Milan" opens a Google search, and "search red fox on Wikipedia" opens Wikipedia.
+The only thing that leaves your Mac is what you ask to look up: "search the weather in Milan" opens a Google search, "search red fox on Wikipedia" opens Wikipedia, and "search jazz on Spotify" opens the search in Spotify.
 
 ## Run from source
 

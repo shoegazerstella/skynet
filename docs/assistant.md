@@ -44,6 +44,8 @@ Say or type the name of a menu command: `new folder`, `new tab`, `undo`, `zoom i
 
 By voice, `on Safari search the weather in Milan`, `search the weather in Milan in Chrome` or `google the weather in Milan` opens a Google results page (`web_search.py`). With a browser in front, `search ...` is enough. `search red fox on Wikipedia` opens the article, or Wikipedia's results. The words go to Google or Wikipedia, as when you type them there.
 
+`search Christmas playlist on Spotify`, `search Spotify for jazz`, or `search ...` with Spotify in front opens the search inside Spotify. It shows the results and plays nothing.
+
 `on Safari, new tab` or `in Finder, new folder` does the command in that app. Each phrase is still one step.
 
 ## Folders, scrolling and closing
@@ -86,5 +88,5 @@ In test mode it only shows what it would do.
 ## Limits
 
 - One left click per task. It does not type, scroll, drag or plan several steps.
-- Some apps, especially Electron ones, expose few or no elements.
+- Some apps expose few or no elements. Apps built on Chromium, such as Spotify and Slack, describe their controls only on request: Skynet asks the first time it reads them, which can take about 3 seconds more. They keep doing it until you quit them, and may use a little more memory. Not every app answers.
 - Confidence is not a guarantee: the base model was right in only 70% of the cases where it was at least 90% confident.

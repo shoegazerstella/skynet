@@ -243,7 +243,8 @@ def prepare(task, a, dm):
     front = next((w["bundle"] for w in ui.windows() if not ui.blocked(w["bundle"])), None)
     web = web_search.find(task, inside, front)
     if web:
-        return {"text": f"Search {'Wikipedia' if len(web) > 2 else 'the web'} for “{web[0][:40]}”", "sure": True, "frame": contextlib.nullcontext(),
+        place = {web_search.WIKIPEDIA: "Wikipedia", web_search.SPOTIFY: "Spotify"}.get(web[2] if len(web) > 2 else None, "the web")
+        return {"text": f"Search {place} for “{web[0][:40]}”", "sure": True, "frame": contextlib.nullcontext(),
                 "act": lambda: web_search.search(*web)}
     if inside:
         a = argparse.Namespace(**{**vars(a), "app": inside[0]})

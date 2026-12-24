@@ -153,8 +153,57 @@ def _node(element, a, origin, children):
     return node
 
 
-def read_tree(window, max_nodes=4000, seconds=8.0):
-    """Accessibility tree of the window, in the node format that data_prep.py understands."""
+def _embeds_chromium(pid):
+    """True for apps such as Spotify and Slack, whose window is a web page drawn by a built-in Chromium."""
+    app = NSRunningApplication.runningApplicationWithProcessIdentifier_(pid)
+    if not app or not app.bundleURL():
+        return False
+    folder = Path(str(app.bundleURL().path())) / "Contents" / "Frameworks"
+    return any((folder / f"{name}.framework").exists() for name in ("Chromium Embedded Framework", "Electron Framework"))
+
+
+_asked = set()                                       # process ids already asked
+
+
+def _ask_for_controls(pid):
+    """These apps describe their controls only when an assistive program asks. True the first time for each app.
+
+    The app keeps doing it until it quits. AXManualAccessibility is Electron's own switch; the others know
+    AXEnhancedUserInterface, which VoiceOver uses.
+    """
+    if pid in _asked or not _embeds_chromium(pid):
+        return False
+    _asked.add(pid)
+    app = AS.AXUIElementCreateApplication(pid)
+    if AS.AXUIElementSetAttributeValue(app, "AXManualAccessibility", True):
+        AS.AXUIElementSetAttributeValue(app, "AXEnhancedUserInterface", True)
+    return True
+
+
+def _size(tree):
+    return 1 + sum(_size(c) for c in tree["children"])
+
+
+def read_tree(window, wait=3.0):
+    """Accessibility tree of the window. The first time, it waits for a Chromium app to describe its controls."""
+    asked = _ask_for_controls(window["pid"])
+    tree = _read_tree(window)
+    if not asked:
+        return tree
+    first = last = _size(tree)
+    end = time.time() + wait
+    while time.time() < end:
+        time.sleep(0.4)
+        tree = _read_tree(window)
+        size = _size(tree)
+        if size == last and size > first:            # it grew, and now it is complete
+            break
+        last = size
+    return tree
+
+
+def _read_tree(window, max_nodes=4000, seconds=8.0):
+    """One reading, in the node format that data_prep.py understands."""
     app = AS.AXUIElementCreateApplication(window["pid"])
     AS.AXUIElementSetMessagingTimeout(app, 1.0)
     err, found = AS.AXUIElementCopyAttributeValue(app, "AXWindows", None)

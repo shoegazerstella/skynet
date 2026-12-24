@@ -58,3 +58,26 @@ def test_wikipedia(said, monkeypatch):
     ws.search(*found)
     assert opened == [("-b", "com.google.Chrome", "https://en.wikipedia.org/w/index.php?search=red+fox")]
     assert ws.find(hf.command(said), None, "com.apple.finder", APPS)[1] is None         # the default browser
+
+
+SPOTIFY = ("Spotify", "com.spotify.client", "/Sp.app")
+
+
+@pytest.mark.parametrize("said,front", [
+    ("Search for Christmas playlist", "com.spotify.client"), ("search Christmas playlist on Spotify", "com.apple.finder"),
+    ("On Spotify, search for Christmas playlist", "com.apple.finder"), ("Search Spotify for Christmas playlist.", "com.google.Chrome")])
+def test_spotify(said, front, monkeypatch):
+    apps, opened = {**APPS, "spotify": SPOTIFY}, []
+    monkeypatch.setattr(ws, "run_open", lambda *a: opened.append(a))
+    app, rest = ws.split_app(hf.command(said), apps)
+    ws.search(*ws.find(rest, app, front, apps))
+    assert opened == [("-b", "com.spotify.client", "spotify:search:Christmas%20playlist")]
+
+
+def test_spotify_in_front_leaves_other_searches_alone():
+    front = "com.spotify.client"
+    assert parse("search the web for cats", front) == ("cats", None)
+    assert parse("search cats on Safari", front) == ("cats", "com.apple.Safari")
+    for said in ("search for", "search field"):
+        assert parse(said, front) is None
+    assert ws.find("search Spotify for jazz", None, "com.apple.finder", APPS) is None      # not installed
