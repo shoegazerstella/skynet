@@ -2,7 +2,7 @@
 
 # Skynet
 
-A Mac app that looks at a window and clicks what you ask for, by typing or by voice. The model, the screenshots and the speech recognition all stay on your Mac.
+A Mac app that looks at a window and clicks what you ask for, by voice or by typing. The model, the screenshots and the speech recognition all stay on your Mac.
 
 A small vision-language model (Qwen3.5-2B, fine-tuned) sees the window with a letter on each control and answers with one letter. Skynet frames that control, asks you, and clicks it.
 

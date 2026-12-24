@@ -23,7 +23,7 @@ final class Assistant {
     var phase = Phase.off
     var messages: [Message] = []
     var testMode = true
-    var voice = false
+    var voice = true
     var canControl = false
     var canRecord = false
     private var session: Session?

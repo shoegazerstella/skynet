@@ -6,7 +6,7 @@
 
 The simplest way is Skynet.app: only that app gets the permission, not the whole Terminal. [Install it](../README.md#install) or build it with `app/build.sh`.
 
-It is a window around `assist.py`, with the same questions and the same rules. It works on the window right behind it and starts in test mode, which never clicks. After an update or a new build, press **Allow…** again for both permissions. With a `--dev` build, whoever can change the Python files in the project folder can use its permissions.
+It is a window around `assist.py`, with the same questions and the same rules. It works on the window right behind it and starts in voice and test mode: test mode never clicks. Choose **Typing** to write the tasks instead. After an update or a new build, press **Allow…** again for both permissions. With a `--dev` build, whoever can change the Python files in the project folder can use its permissions.
 
 In **System Settings > Privacy & Security**, allow the app you run it from (for example Terminal) under **System & App Protection Override** and **Screen & System Audio Recording**. Then quit and reopen that app. On macOS 27.3 the first one is no longer under Accessibility, which only lists assistive apps: click **+**, add the app and choose **Override System Protections**. This permission lets everything started from that app control the Mac, so turn it off when you no longer need it.
 
@@ -58,7 +58,7 @@ By voice: `open Downloads` (also Documents, Desktop, Pictures, Movies, Applicati
 
 ## Hands-free (voice)
 
-With `--voice`, or the Voice box in Skynet, it keeps listening in English. Each phrase starts after a short pause. A panel above the Dock, inspired by [Skyfall](https://github.com/PycKamil/skyfall), is small while it listens and grows to show your words and what it is about to do. It has a Pause or **Stop** button and an **✕** that turns everything off. Drag it where you like. It disappears with Skynet.
+With `--voice`, or **Voice** in Skynet (the default), it keeps listening in English. Each phrase starts after a short pause. A panel above the Dock, inspired by [Skyfall](https://github.com/PycKamil/skyfall), is small while it listens and grows to show your words and what it is about to do. It has a Pause or **Stop** button and an **✕** that turns everything off. Drag it where you like. It disappears with Skynet.
 
 - **It acts without asking** when the model is at least 70% sure. It first shows the action for 1.2 seconds. On the test set about 1 in 6 of these answers was wrong, so watch the panel and the red frame.
 - **It asks first when it is not sure** (50% to 70%) **or for risky words**, such as delete, send or buy, in the task or in the button's name: press **Confirm** on the panel. Without it nothing happens after 8 seconds. A spoken "yes" does not count. A risky button with a harmless name is not recognized.
