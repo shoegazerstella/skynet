@@ -190,10 +190,17 @@ def usable(item, window, only):
     return None
 
 
+DIGITS = "zero one two three four five six seven eight nine".split()
+
+
 def named(task, nodes, tables=(), app_names=()):
     """The elements of a window whose name is exactly what the task says, in English or in the local language."""
     tail = re.compile(r" (?:button|folder|tab|link|icon|field|checkbox|item|row|section)$")
     wanted = {q for p in phrases(task) for q in (p, tail.sub("", p))}
+    for p in list(wanted):                           # speech gives "seven", the key of a calculator is "7"
+        word = p.removeprefix("the ").removeprefix("number ")
+        if word in DIGITS:
+            wanted.add(str(DIGITS.index(word)))
     out = []
     for n in nodes:
         texts = {n.get(k) for k in ("name", "description", "value")}

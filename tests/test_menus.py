@@ -135,3 +135,9 @@ def test_disabled_commands_are_explained(monkeypatch):
 def test_remove_always_asks(said, button):
     assert assist.is_risky(hf.command(said), {"name": button})
     assert assist.menu_risky(hf.command(said), {"path": ("Edit", button), "english": button.lower()})
+
+
+@pytest.mark.parametrize("said,key", [("Click seven", "7"), ("Press the number six.", "6"), ("click 7", "7"), ("click zero", "0")])
+def test_spoken_digits_match_calculator_keys(said, key):
+    nodes = [{"name": str(n)} for n in range(10)] + [{"name": "Seventy"}]
+    assert [n["name"] for n in menus.named(said, nodes)] == [key]
