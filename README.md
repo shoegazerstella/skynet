@@ -8,6 +8,10 @@ A small vision-language model (Qwen3.5-2B, fine-tuned) sees the window with a le
 
 > **It is an experiment, and it makes mistakes.** On the test set 74% of the answers were right. It starts in test mode, which never clicks. See [Results](docs/results.md).
 
+[![Skynet opens the browser, searches red fox on Wikipedia and calculates 7 × 6, by voice](docs/demo.gif)](docs/demo.mp4)
+
+[Watch it with sound](docs/demo.mp4) (47 seconds). A real screen recording in one take, with a generated voice; the waits are shortened. The page shown is Wikipedia's [Red fox](https://en.wikipedia.org/wiki/Red_fox), CC BY-SA.
+
 ## Install
 
 You need a Mac with **Apple Silicon**, **macOS 26** or later, about 7 GB of free disk space and preferably 16 GB of memory: the model uses about 5 GB.
