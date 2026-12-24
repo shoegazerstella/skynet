@@ -46,3 +46,15 @@ def test_words_are_encoded(monkeypatch):
     monkeypatch.setattr(ws, "run_open", lambda *args: calls.append(args))
     ws.search("a&b c", APPS["safari"])
     assert calls == [("-b", "com.apple.Safari", ws.URL + "a%26b+c")]
+
+
+@pytest.mark.parametrize("said", ["Search red fox on Wikipedia.", "search for red fox on Wikipedia", "Search Wikipedia for red fox",
+                                  "Look up red fox in Wikipedia"])
+def test_wikipedia(said, monkeypatch):
+    opened = []
+    monkeypatch.setattr(ws, "run_open", lambda *a: opened.append(a))
+    found = ws.find(hf.command(said), None, "com.google.Chrome", APPS)
+    assert found[0] == "red fox"
+    ws.search(*found)
+    assert opened == [("-b", "com.google.Chrome", "https://en.wikipedia.org/w/index.php?search=red+fox")]
+    assert ws.find(hf.command(said), None, "com.apple.finder", APPS)[1] is None         # the default browser

@@ -1,6 +1,7 @@
 """Web searches such as "on Safari search the weather in Milan", for assist.py and hands_free.py.
 
-Opens a Google results page in the browser. The words you search for go to Google, as when you type them.
+Opens a Google results page in the browser, or Wikipedia when you name it. The words you search for go to that site,
+as when you type them there.
 """
 from __future__ import annotations
 
@@ -12,9 +13,12 @@ from menus import BROWSERS
 from open_app import ALIASES, _key, installed_apps
 
 URL = "https://www.google.com/search?q="
+WIKIPEDIA = "https://en.wikipedia.org/w/index.php?search="      # opens the article when the name is exact
 SEARCH = re.compile(r"(?:search|google|look up)(?: (?:the web|online|google|on google|the internet))?(?: for)?\s+(.+)", re.I)
 WEB = re.compile(r"\s+(?:on|in|with|using) (?:google|the web|the internet)$|\s+online$", re.I)
 WEB_FIRST = re.compile(r"(?:google\s|search (?:the web|online|google|on google|the internet)\b)", re.I)
+WIKI = re.compile(r"(?:search|look up|find)(?: for)?\s+(?P<a>.+?)\s+(?:on|in) (?:the )?wikipedia"
+                  r"|(?:search|look on) wikipedia(?: for)?\s+(?P<b>.+)", re.I)
 FIELD = re.compile(r"(?:the )?(?:field|bar|box|button|icon)", re.I)
 
 
@@ -47,10 +51,15 @@ def split_app(task, apps=None):
 
 def find(task, app=None, front=None, apps=None):
     """(words to search, browser or None for the default one), or None when it is not a web search.
+    For Wikipedia there is a third value, its address.
 
     A plain "search X" counts only with a browser: named in the task, or `front`, the bundle id in front.
     """
     task = task.strip().rstrip(".!? ")
+    wiki = WIKI.fullmatch(task)
+    if wiki and (not app or is_browser(app)):
+        here = (None, front, None) if front and front.lower().startswith(BROWSERS) else None
+        return wiki["a"] or wiki["b"], app or here, WIKIPEDIA
     m = SEARCH.fullmatch(task)
     if not m or FIELD.fullmatch(m[1]):
         return None
@@ -71,6 +80,6 @@ def find(task, app=None, front=None, apps=None):
     return None
 
 
-def search(words, app):
-    run_open(*(["-b", app[1]] if app else []), URL + quote_plus(words))
+def search(words, app, url=URL):
+    run_open(*(["-b", app[1]] if app else []), url + quote_plus(words))
     return f"searched “{words}”"

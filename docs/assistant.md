@@ -42,7 +42,7 @@ Say or type the name of a menu command: `new folder`, `new tab`, `undo`, `zoom i
 
 ## Web searches and naming an app
 
-By voice, `on Safari search the weather in Milan`, `search the weather in Milan in Chrome` or `google the weather in Milan` opens a Google results page (`web_search.py`). With a browser in front, `search ...` is enough. The words go to Google, as when you type them there.
+By voice, `on Safari search the weather in Milan`, `search the weather in Milan in Chrome` or `google the weather in Milan` opens a Google results page (`web_search.py`). With a browser in front, `search ...` is enough. `search red fox on Wikipedia` opens the article, or Wikipedia's results. The words go to Google or Wikipedia, as when you type them there.
 
 `on Safari, new tab` or `in Finder, new folder` does the command in that app. Each phrase is still one step.
 
