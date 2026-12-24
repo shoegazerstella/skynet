@@ -300,12 +300,17 @@ def _same(node, box, a):
         return False
     if (a["AXTitle"] or "") != node["name"] or a["AXDescription"] != node["description"]:
         return False
+    if a["AXRole"] == "AXStaticText" and a["AXValue"] != node["value"]:
+        return False                                 # a list that scrolled can show another title there
     (x, y), (w, h) = a["AXPosition"], a["AXSize"]
     return max(abs(p - q) for p, q in zip((x, y, x + w, y + h), box)) < 3
 
 
-def click(window, node, full_box, visible_box):
-    """Click one element, after checking that it has not moved or changed. Boxes in screen points."""
+def click(window, node, full_box, visible_box, twice=False):
+    """Click one element, after checking that it has not moved or changed. Boxes in screen points.
+
+    `twice` is a double click with the mouse, which plays a song in a list.
+    """
     if blocked(window["bundle"]):
         raise UIError("This app is on the never-act list, or macOS cannot identify it.")
     if not any(w["id"] == window["id"] and w["pid"] == window["pid"] for w in windows()):
@@ -313,7 +318,7 @@ def click(window, node, full_box, visible_box):
     if not _same(node, full_box, _read(node["ax"])):
         raise UIError("The element moved or changed after you were asked. Nothing was clicked.")
     err, actions = AS.AXUIElementCopyActionNames(node["ax"], None)
-    if not err and "AXPress" in (actions or []):
+    if not twice and not err and "AXPress" in (actions or []):
         err = AS.AXUIElementPerformAction(node["ax"], "AXPress")
         if err in (-25202, -25204, -25205):          # the press changed the window, and the element is gone
             return "pressed (the app gave no answer: check that it worked)"
@@ -330,11 +335,13 @@ def click(window, node, full_box, visible_box):
     if front.processIdentifier() != window["pid"] or hit_pid != window["pid"] or \
             not _same(node, full_box, _read(node["ax"])):
         raise UIError("Something is covering the element. Nothing was clicked.")
-    for kind in (Quartz.kCGEventLeftMouseDown, Quartz.kCGEventLeftMouseUp):
-        e = Quartz.CGEventCreateMouseEvent(None, kind, point, Quartz.kCGMouseButtonLeft)
-        Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
-        time.sleep(0.05)
-    return "clicked"
+    for count in (1, 2) if twice else (1,):
+        for kind in (Quartz.kCGEventLeftMouseDown, Quartz.kCGEventLeftMouseUp):
+            e = Quartz.CGEventCreateMouseEvent(None, kind, point, Quartz.kCGMouseButtonLeft)
+            Quartz.CGEventSetIntegerValueField(e, Quartz.kCGMouseEventClickState, count)
+            Quartz.CGEventPost(Quartz.kCGHIDEventTap, e)
+            time.sleep(0.05)
+    return "double-clicked" if twice else "clicked"
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["highlight"]:

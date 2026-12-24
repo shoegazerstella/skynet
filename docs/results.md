@@ -72,3 +72,16 @@ On 27 crowded windows from validation apps (25 to 47 elements, all of them candi
 The sample is too small to tell 16 from 18. Other number formats (float16, 8 bit) were not faster. On the 100 test examples at 1024 px, answers at 70% confidence or more were right 85.9% of the time.
 
 Live, checked on the real windows: Finder new window, open Downloads, open Documents, scroll, show as icons, go back, minimize; Safari web search and scroll. Moving the mouse stopped it. Not yet checked live: clicks inside web pages, tabs, closing an app, confirming a risky action.
+
+## Version 1.1.0 against 1.0.0
+
+Same model, different choices around it: names and visible text come first, and it asks when it does not understand. 15 phrases on two windows drawn to look like a Spotify playlist and its search results, with the real model (25 December 2026):
+
+| | 1.0.0 | 1.1.0 |
+|---|---|---|
+| Right | 6 | 13 |
+| Wrong control chosen | 4 | 1 |
+| Asked, with the right choice offered | - | 1 |
+| Nothing found or ignored | 5 | 0 |
+
+Some of these phrases had failed live and guided the changes, so expect a smaller gain on others. Playing a song by its title was not checked in the real Spotify before the release. Adding the app's name or the previous request to the model's prompt changed nothing: 82 of 100 on validation in all three cases.

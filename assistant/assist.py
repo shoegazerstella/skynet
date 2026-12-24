@@ -19,6 +19,7 @@ import sys
 import time
 
 import data_prep as dp
+import dialog
 from data_prep import MAX_CANDIDATES, NONE, Skip
 
 RISKY = {"delete", "remove", "erase", "trash", "discard", "reset", "send", "submit", "post", "publish", "share",
@@ -62,10 +63,12 @@ def choose(img, window, items, texts, score, rng=None):
     """Pick one element, or None. `score(image, letters)` returns {letter or "0": probability}.
 
     The model sees at most 24 tags at a time, as in training. With more elements, each group
-    has its own round and the winners meet in a final one.
+    has its own round and the winners meet in a final one. log["ranked"] has every element seen, with its last
+    probability, the most likely first.
     """
     rng = rng or random.Random(0)
-    log = {"rounds": 0, "undrawable": []}
+    log = {"rounds": 0, "undrawable": [], "ranked": []}
+    seen = {}
 
     def one_round(group):
         """One look of the model at as many elements of the group as fit. Returns (winner or None, confidence, rest)."""
@@ -82,6 +85,8 @@ def choose(img, window, items, texts, score, rng=None):
             log["rounds"] += 1
             p = score(tagged, sorted(letters))
             best = max(p, key=p.get)
+            seen.update({id(i): (i, p[l]) for i, l in zip(group, letters)})
+            log["ranked"] = sorted(seen.values(), key=lambda s: -s[1])
             return (None if best == NONE else group[letters.index(best)]), p[best], rest
         return None, None, rest                     # not even one tag fits
 
@@ -146,10 +151,14 @@ def run_open(app, dry_run, ask=input, opener=None):
         print("Nothing was opened.")
 
 
-def decide(task, a, dm, forward=False):
-    """Choose an element for the task. Prints the choice; returns None when nothing fits."""
+def decide(task, a, dm, forward=False, near=None):
+    """Choose an element for the task. Prints the choice; returns None when nothing fits.
+
+    `near` is a list that receives (name, choice) for the elements to propose when the choice is not good enough.
+    """
     import mac_ui as ui
     import menus
+    import visible_text
     window = ui.pick_window(a.app)
     if forward:
         window = ui.bring_forward(window)
@@ -159,11 +168,26 @@ def decide(task, a, dm, forward=False):
     if not items:
         print(f"No clickable elements found in {window['app']}. Some apps do not expose them.")
         return None
-    exact = menus.named(task, [i["node"] for i in items], *menus.app_texts(window))
+
+    def on_the_screen(item):
+        ox, oy = window["box"][:2]
+        full, visible = (tuple(v + (ox, oy)[i % 2] for i, v in enumerate(item[k])) for k in ("full", "box"))
+        return {"window": window, "node": item["node"], "full": full, "visible": visible}
+    everything, app_texts = items, menus.app_texts(window)
+    exact = menus.named(task, [i["node"] for i in items], *app_texts)
+    like = 1.0
+    if not exact:
+        found, like = dialog.clear(task, items, *app_texts)
+        exact = [i["node"] for i in found]
+    text = None if exact else visible_text.find(task, tree, window["bundle"])
+    if text:
+        print(f"{window['app']}: found the text on screen, without the model")
+        print(f'Choice: "{label(text[0]["node"])}" (text), confidence 100%')
+        return {**on_the_screen(text[0]), "confidence": 1.0, "same_name": False, "twice": text[1]}
     if exact:                                        # said by name: the model only chooses between equal names
         items = [i for i in items if any(i["node"] is n for n in exact)]
     if len(exact) == 1:
-        choice, confidence, log = items[0], 1.0, {"undrawable": []}
+        choice, confidence, log = items[0], like, {"undrawable": []}
         print(f"{window['app']}: found by its name, without the model")
     else:
         img = dp.fit_image(ui.capture(window), a.max_side)
@@ -173,15 +197,16 @@ def decide(task, a, dm, forward=False):
               f"{t_read:.1f} s to read + {time.time() - t - t_read:.1f} s to choose")
     if tree["truncated"] or log["undrawable"]:
         print("Note: the window is very full, some elements were not considered.")
+    if near is not None and (choice is None or confidence < a.warn_below):
+        near += [(name, on_the_screen(i)) for name, i in
+                 dialog.options(task, everything, log.get("ranked", []), *app_texts)]
     if choice is None:
         print("No element fits this task. Nothing was clicked.")
         return None
     node = choice["node"]
-    ox, oy = window["box"][:2]
-    full, visible = (tuple(v + (ox, oy)[i % 2] for i, v in enumerate(choice[k])) for k in ("full", "box"))
     print(f'Choice: "{label(node)}" ({node.get("role_description") or node["role"]}), confidence {confidence:.0%}'
           + ("  LOW: probably a guess" if confidence < a.warn_below else ""))
-    return {"window": window, "node": node, "full": full, "visible": visible, "confidence": confidence,
+    return {**on_the_screen(choice), "confidence": confidence,
             "same_name": len(exact) > 1}        # equal names share the confidence, so it is low even when all fit
 
 
@@ -205,24 +230,35 @@ def run_menu(item, window, task, dry_run):
         print("Nothing was done.")
 
 
+def run_click(task, c, dry_run):
+    """Frame an element, ask, and click it."""
+    import mac_ui as ui
+    with ui.Highlight(c["visible"]):
+        ok = not dry_run and confirm(is_risky(task, c["node"]))
+        if dry_run:
+            print(f"Test mode: look at the red frame. It goes away in {FRAME_SECONDS} seconds.")
+            time.sleep(FRAME_SECONDS)
+    print(f"Done: {ui.click(c['window'], c['node'], c['full'], c['visible'], c.get('twice', False))}."
+          if ok else "Nothing was clicked.")
+
+
 def run_task(task, a, dm):
+    """One typed task. Returns the question when nothing fits."""
     import mac_ui as ui
     import menus
     window = ui.pick_window(a.app)
     item = menus.usable(menus.find(task, window), window, not on_screen(task))
     if item and not on_screen(task):
         return run_menu(item, window, task, a.dry_run)
-    c = decide(task, a, dm)
+    near = []
+    c = decide(task, a, dm, near=near)
     if item and (not c or c["confidence"] < a.warn_below):
         return run_menu(item, window, task, a.dry_run)
     if not c:
-        return
-    with ui.Highlight(c["visible"]):
-        ok = not a.dry_run and confirm(is_risky(task, c["node"]))
-        if a.dry_run:
-            print(f"Test mode: look at the red frame. It goes away in {FRAME_SECONDS} seconds.")
-            time.sleep(FRAME_SECONDS)
-    print(f"Done: {ui.click(c['window'], c['node'], c['full'], c['visible'])}." if ok else "Nothing was clicked.")
+        question = dialog.ask(f"I did not find “{task[:60]}” in {window['app']}.", near)
+        print(f"Skynet: {question['question']}")
+        return question
+    run_click(task, c, a.dry_run)
 
 
 def prepare(task, a, dm):
@@ -236,8 +272,7 @@ def prepare(task, a, dm):
     import web_search
     inside, task = web_search.split_app(task)
     if not task:
-        print("That app was not found.")
-        return None
+        return dialog.ask("I do not know that app. Say the command again with its full name.", retry=False)
     if inside and open_app.blocked(inside[1]):
         raise ui.UIError(f"{inside[0]} is on the never-act list.")
     front = next((w["bundle"] for w in ui.windows() if not ui.blocked(w["bundle"])), None)
@@ -271,21 +306,24 @@ def prepare(task, a, dm):
         return {"text": "Scroll " + ("up" if pages > 0 else "down"), "sure": True, "wait": 0.3,
                 "frame": contextlib.nullcontext(), "act": lambda: actions.scroll(window, pages)}
     item = menus.usable(menus.find(task, window), window, not on_screen(task))
-    c = None
-    if not (item and not on_screen(task)) and not hands_free.menu_only(task):
-        c = decide(task, a, dm, forward=True)
+    c, near, menu_only = None, [], hands_free.menu_only(task)
+    if not (item and not on_screen(task)) and not menu_only:
+        c = decide(task, a, dm, forward=True, near=near)
     if item and (not c or c["confidence"] < hands_free.UNSURE):
         print(f"Menu command: {menus.shown(item)}")
         return {"text": f"Menu “{menus.shown(item)[:50]}”", "sure": not menu_risky(task, item),
                 "frame": contextlib.nullcontext(), "act": lambda: menus.press(window, item)}
-    if not c:
-        return None
-    if c["confidence"] < hands_free.GUESS and not c.get("same_name"):
-        print("Too unsure, so nothing was clicked. Say the name written on it.")
-        return None
-    return {"text": f"Click “{label(c['node'])[:40]}”", "sure": c["confidence"] >= hands_free.UNSURE and not is_risky(task, c["node"]),
-            "frame": ui.Highlight(c["visible"]),
-            "act": lambda: ui.click(c["window"], c["node"], c["full"], c["visible"])}
+
+    def click(c, sure):
+        return {"text": f"{'Play' if c.get('twice') else 'Click'} “{label(c['node'])[:40]}”", "sure": sure and not is_risky(task, c["node"]),
+                "frame": ui.Highlight(c["visible"]),
+                "act": lambda: ui.click(c["window"], c["node"], c["full"], c["visible"], c.get("twice", False))}
+    if menu_only and not item:
+        return dialog.ask(f"{window['app']} has no menu command called “{task[:60]}”.", retry=False)
+    if not c or c["confidence"] < hands_free.GUESS and not c.get("same_name"):
+        problem = "I am not sure about" if c else "I did not find"
+        return dialog.ask(f"{problem} “{task[:60]}” in {window['app']}.", [(name, click(n, True)) for name, n in near])
+    return click(c, c["confidence"] >= hands_free.UNSURE)
 
 
 def next_task(ask=input):
@@ -304,6 +342,7 @@ def main():
     p.add_argument("--max-side", type=int, default=1024, help="longest side of the image; trained at 1280, 1024 is faster")
     p.add_argument("--warn-below", type=float, default=0.7)
     p.add_argument("--voice", action="store_true", help="hands-free: keep listening, act without asking unless risky")
+    p.add_argument("--quiet", action="store_true", help="with --voice: only write the answers, do not say them")
     p.add_argument("--dry-run", action="store_true", help="highlight only, never click")
     a = p.parse_args()
     if not sys.stdin.isatty():
@@ -327,19 +366,25 @@ def main():
     dm = DecisionModel(folder)
     if a.voice:
         import hands_free
-        hands_free.run(lambda task: prepare(task, a, dm), (ui.UIError, Skip), a.dry_run)
+        hands_free.run(lambda task: prepare(task, a, dm), (ui.UIError, Skip), a.dry_run, a.quiet)
         return
-    one = a.task
+    one, question = a.task, None
     while True:
         try:
             task = one or next_task()
             if not task:
                 return
             app = open_app.find_app(task)
-            if app:
+            kind, value = dialog.reply(task, question) if question else (None, None)
+            question = None
+            if kind == "option":
+                run_click(task, value, a.dry_run)
+            elif kind == "no":
+                print("Nothing was clicked.")
+            elif app:
                 run_open(app, a.dry_run)
             else:
-                run_task(task, a, dm)
+                question = run_task(task, a, dm)
         except (ui.UIError, Skip) as e:
             print(f"Stopped: {e}")
         except (KeyboardInterrupt, EOFError):

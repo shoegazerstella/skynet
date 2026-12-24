@@ -55,8 +55,22 @@ By voice: `open Downloads` (also Documents, Desktop, Pictures, Movies, Applicati
 ## How an element is chosen
 
 1. If the task is exactly the name of one element, in English or in the Mac's language, that element is used, without the model.
-2. Otherwise the model chooses. In hands-free mode it acts alone from 70% confidence, asks you to press **Confirm** from 50% to 70%, and does nothing below 50%. On the test set 7 of 10 answers between 50% and 70% were right.
-3. If several elements have the same name, the model chooses between them and it always asks when it is below 70%: they share the confidence, so even a good choice looks uncertain.
+2. If one name is clearly the closest, for example because a word was misheard, that element is used too. `play X` does this only with buttons that say play.
+3. If no control has that name, plain text on the screen counts too, when only one matches exactly (`visible_text.py`). In Spotify and Music, `play Frosty the Snowman`, `play The Christmas Song by Olivia Dean` and `play the fourth song` double-click the title in the list.
+4. Otherwise the model chooses. In hands-free mode it acts alone from 70% confidence, asks you to press **Confirm** from 50% to 70%, and below 50% it clicks nothing and [asks what you meant](#when-it-does-not-understand). On the test set 7 of 10 answers between 50% and 70% were right.
+5. If several elements have the same name, the model chooses between them and it always asks when it is below 70%: they share the confidence, so even a good choice looks uncertain.
+
+## When it does not understand
+
+It asks, in writing and, in hands-free mode, also aloud: `I did not find “reports” in Finder. Did you mean 1 Downloads or 2 Documents?` (`dialog.py`).
+
+- **The choices**, up to three, are the names in the window that look like your words, also when one was misheard, and the elements the model found most likely. On the 100 validation examples it would ask 19 times. In 9 of them the element was there, and the model's letters alone put it among the choices in 3. The names were not part of this test.
+- **Answer** with the number, the name, or "no". Another name is tried once. A new command also works. The question stays open for 15 seconds after it was said.
+- A risky choice still needs **Confirm**.
+- "Again" repeats the last command. "Skynet, what can you do?" gets a short answer, and so does a request it does not know, such as "can you sing". Other talk gets none.
+- The microphone is off while Skynet talks, so that it does not hear itself: to stop it then, move the mouse or press the button. The voice is the Mac's own, offline. Turn it off with **Spoken questions** or `--quiet`.
+
+The sentences are fixed: the model is trained to answer only with a letter. Adding the app's name or the previous request to its prompt did not help: 82 of 100 validation answers were right with and without them.
 
 ## Hands-free (voice)
 
@@ -87,6 +101,6 @@ In test mode it only shows what it would do.
 
 ## Limits
 
-- One left click per task. It does not type, scroll, drag or plan several steps.
+- One left click per task, or a double click to play a song. It does not type, scroll, drag or plan several steps.
 - Some apps expose few or no elements. Apps built on Chromium, such as Spotify and Slack, describe their controls only on request: Skynet asks the first time it reads them, which can take about 3 seconds more. They keep doing it until you quit them, and may use a little more memory. Not every app answers.
 - Confidence is not a guarantee: the base model was right in only 70% of the cases where it was at least 90% confident.

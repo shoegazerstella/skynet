@@ -45,6 +45,7 @@ def quick(monkeypatch):
     monkeypatch.setattr(hf, "COUNTDOWN", 0.05)
     monkeypatch.setattr(hf, "ASK_SECONDS", 0.3)
     monkeypatch.setattr(hf, "READ_SECONDS", 0)
+    monkeypatch.setattr(hf, "REPLY_SECONDS", 0.3)
 
 
 def quit_when(state, times=1):

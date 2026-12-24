@@ -106,6 +106,16 @@ struct MainView: View {
                                  : "Asks you before every action.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            if assistant.voice {
+                Toggle(isOn: $assistant.talks) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Spoken questions")
+                        Text("Asks aloud when it does not understand").font(.caption).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .toggleStyle(.switch)
+            }
             Toggle(isOn: $assistant.testMode) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Test mode")
@@ -265,6 +275,12 @@ struct MessageRow: View {
                 .background(.tint, in: .rect(cornerRadius: 14)).foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.leading, 60)
+        case .reply:
+            Text(message.text).textSelection(.enabled)
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 14))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.trailing, 40)
         case .choice: choice
         case .done: Label(message.text, systemImage: "checkmark.circle.fill").foregroundStyle(.green)
         case .problem: Label(message.text, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)

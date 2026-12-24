@@ -16,15 +16,16 @@ from PyObjCTools import AppHelper
 
 GREEN, BLUE, RED, ORANGE = (NSColor.systemGreenColor(), NSColor.systemBlueColor(), NSColor.systemRedColor(),
                             NSColor.systemOrangeColor())
-SMALL, LARGE = (330, 48), (500, 76)
-# state: (large, symbol or None for the spinner, color, main button: (word, text, color) or None)
-STATES = {"listening": (False, "mic.fill", GREEN, ("STOP", "Pause", None)),
-          "hearing": (True, "waveform", GREEN, ("STOP", "Pause", None)),
-          "working": (True, None, BLUE, ("STOP", "Stop", RED)),
-          "acting": (True, "cursorarrow.click.2", BLUE, ("STOP", "Stop", RED)),
-          "confirm": (True, "exclamationmark.triangle.fill", ORANGE, ("GO", "Confirm", ORANGE)),
-          "done": (True, "checkmark.circle.fill", GREEN, ("STOP", "Pause", None)),
-          "paused": (False, "mic.slash.fill", ORANGE, ("GO", "Resume", GREEN))}
+SMALL, LARGE, TALL = (330, 48), (500, 76), (540, 120)
+# state: (size, symbol or None for the spinner, color, main button: (word, text, color) or None)
+STATES = {"listening": (SMALL, "mic.fill", GREEN, ("STOP", "Pause", None)),
+          "hearing": (LARGE, "waveform", GREEN, ("STOP", "Pause", None)),
+          "working": (LARGE, None, BLUE, ("STOP", "Stop", RED)),
+          "acting": (LARGE, "cursorarrow.click.2", BLUE, ("STOP", "Stop", RED)),
+          "confirm": (LARGE, "exclamationmark.triangle.fill", ORANGE, ("GO", "Confirm", ORANGE)),
+          "done": (LARGE, "checkmark.circle.fill", GREEN, ("STOP", "Pause", None)),
+          "question": (TALL, "questionmark.bubble.fill", BLUE, ("STOP", "Pause", None)),
+          "paused": (SMALL, "mic.slash.fill", ORANGE, ("GO", "Resume", GREEN))}
 
 
 class Button(NSView):
@@ -121,12 +122,12 @@ class View:
     def show(self, state, message):
         if state == "quote":
             self.quote = message
-            if self.state and STATES[self.state][0]:
+            if self.state and STATES[self.state][0] != SMALL:
                 self.title.setStringValue_(f"“{message}”")
             return
         self.state = state = state if state in STATES else "working"
-        large, name, color, (word, text, fill) = STATES[state]
-        w, h = LARGE if large else SMALL
+        size, name, color, (word, text, fill) = STATES[state]
+        large, tall, (w, h) = size != SMALL, size == TALL, size
         old = self.panel.frame()                    # keep the place where it was dragged
         frame = NSMakeRect(old.origin.x + (old.size.width - w) / 2, old.origin.y, w, h)
         NSAnimationContext.currentContext().setDuration_(0.15)
@@ -144,9 +145,11 @@ class View:
         room = w - 54 - 134
         two = large and bool(self.quote)
         self.title.setStringValue_(f"“{self.quote}”" if two else message)
-        self.title.setFrame_(NSMakeRect(54, middle + 1 if two else middle - 10, room, 20))
+        self.title.setFrame_(NSMakeRect(54, h - 34 if tall else middle + 1 if two else middle - 10, room, 20))
+        self.detail.setMaximumNumberOfLines_(4 if tall else 1)
+        self.detail.cell().setLineBreakMode_(0 if tall else 4)      # a question is never cut in the middle
         self.detail.setStringValue_(message if two else "")
-        self.detail.setFrame_(NSMakeRect(54, middle - 19, room, 16))
+        self.detail.setFrame_(NSMakeRect(54, 14, room, 66) if tall else NSMakeRect(54, middle - 19, room, 16))
 
         for b, x, width in ((self.main, w - 128, 78), (self.close, w - 42, 28)):
             b.setFrame_(NSMakeRect(x, middle - 14, width, 28))

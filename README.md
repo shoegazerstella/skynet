@@ -4,7 +4,7 @@
 
 A Mac app that looks at a window and clicks what you ask for, by voice or by typing. The model, the screenshots and the speech recognition all stay on your Mac.
 
-A small vision-language model (Qwen3.5-2B, fine-tuned) sees the window with a letter on each control and answers with one letter. Skynet frames that control, asks you, and clicks it.
+A small vision-language model (Qwen3.5-2B, fine-tuned) sees the window with a letter on each control and answers with one letter. Skynet frames that control, asks you, and clicks it. When it does not understand, it asks what you meant, in writing and aloud.
 
 > **It is an experiment, and it makes mistakes.** On the test set 74% of the answers were right. It starts in test mode, which never clicks. See [Results](docs/results.md).
 

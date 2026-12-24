@@ -8,7 +8,7 @@
 # Allow in the app again.
 set -euo pipefail
 project="$(cd "$(dirname "$0")/.." && pwd)"
-version="1.0.0"
+version="1.1.0"
 python_version="3.12"
 dev=false
 [ "${1:-}" = "--dev" ] && dev=true
@@ -29,7 +29,7 @@ cat > "$tmp/Contents/Info.plist" <<P
 <key>CFBundleIdentifier</key><string>local.skyfall.skynet</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSMicrophoneUsageDescription</key><string>To hear the task you say. The audio stays on this Mac.</string>
@@ -74,7 +74,7 @@ else
     wait "$listen_job"
     env -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 "$inside/python/bin/python3" -c "
 import sys; sys.path.insert(0, '$inside/assistant')
-import assist, hands_free, mac_ui, menus, mlx_model, model_files, open_app, voice, web_search
+import assist, dialog, hands_free, mac_ui, menus, mlx_model, model_files, open_app, visible_text, voice, web_search
 import mlx_vlm, mlx_vlm.models.qwen3_5, Quartz, AppKit, huggingface_hub
 assert voice.BINARY.exists()
 print('The bundled Python works')"

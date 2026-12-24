@@ -3,7 +3,7 @@ import ApplicationServices
 import Observation
 
 struct Message: Identifiable {
-    enum Kind { case you, choice, done, problem, note }
+    enum Kind { case you, reply, choice, done, problem, note }
     let id = UUID()
     let kind: Kind
     let text: String
@@ -24,6 +24,7 @@ final class Assistant {
     var messages: [Message] = []
     var testMode = true
     var voice = true
+    var talks = true
     var canControl = false
     var canRecord = false
     private var session: Session?
@@ -86,6 +87,7 @@ final class Assistant {
         var arguments: [String] = []
         if testMode { arguments.append("--dry-run") }
         if voice { arguments.append("--voice") }
+        if voice && !talks { arguments.append("--quiet") }
         partial = ""
         guard let new = Session(runtime: .current, arguments: arguments) else { return add(.problem, "Could not start.") }
         do {
@@ -158,6 +160,8 @@ final class Assistant {
             add(m.2.isEmpty ? .you : .note, m.2.isEmpty ? String(m.1) : text)
         } else if text.hasPrefix("Done: ") {
             add(.done, String(text.dropFirst(6)))
+        } else if text.hasPrefix("Skynet: ") {
+            add(.reply, String(text.dropFirst(8)))
         } else if text.hasPrefix("ERROR: ") {
             add(.problem, String(text.dropFirst(7)))
         } else if text.hasPrefix("Stopped: ") {

@@ -97,6 +97,8 @@ def find(task, app=None, front=None, apps=None):
 
 
 def search(words, app, url=URL):
+    if url == SPOTIFY:
+        words = re.sub(r"^(?:an?|some)\s+", "", words, flags=re.I)      # "search a jazz playlist"
     encoded = quote(words, safe="") if url == SPOTIFY else quote_plus(words)
     run_open(*(["-b", app[1]] if app else []), url + encoded)
     return f"searched “{words}”"

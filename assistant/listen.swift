@@ -1,7 +1,8 @@
 // On-device speech to text with Apple's built-in models. Nothing is saved or sent anywhere.
 //   listen --file audio.aiff [locale]    transcribe a file
 //   listen --stream [locale]             listen until stdin closes; print "PART ..." while you speak and
-//                                        "TEXT ..." for each phrase, after a short pause
+//                                        "TEXT ..." for each phrase, after a short pause. The lines MUTE and
+//                                        LISTEN on stdin stop and restart it, while Skynet itself is talking
 //   listen --stream-file audio [locale]  the same, from a file (for tests)
 import AVFoundation
 import Speech
@@ -101,7 +102,11 @@ func makeModule(_ id: String, live: (@Sendable (String) -> Void)? = nil) async t
         engine.inputNode.installTap(onBus: 0, bufferSize: 1024, format: source) { b, _ in phrases.add(b) }
         try engine.start()
         say("READY")
-        _ = await Task.detached { FileHandle.standardInput.readDataToEndOfFile() }.value
+        await Task.detached {
+            while let line = readLine() {
+                if line == "MUTE" { phrases.mute(true) } else if line == "LISTEN" { phrases.mute(false) }
+            }
+        }.value
         engine.stop()
         engine.inputNode.removeTap(onBus: 0)
         exit(0)                                       // an unfinished phrase is dropped
@@ -113,6 +118,14 @@ func say(_ line: String) {
     fflush(stdout)
 }
 
+/// One phrase. A dropped one prints nothing more.
+final class Phrase: @unchecked Sendable {
+    private let lock = NSLock()
+    private var dropped = false
+    func drop() { lock.withLock { dropped = true } }
+    func write(_ line: String) { if !lock.withLock({ dropped }) { say(line) } }
+}
+
 /// Cuts the sound into phrases at each pause, and prints "TEXT ..." for every phrase, in order.
 final class Phrases: @unchecked Sendable {
     private let locale: String, format: AVAudioFormat, whole: Bool
@@ -120,6 +133,8 @@ final class Phrases: @unchecked Sendable {
     private var floor: Float = -50                    // background level in dB, follows the room
     private var before: [AVAudioPCMBuffer] = []       // the last moments before the voice starts
     private var feed: AsyncStream<AVAudioPCMBuffer>.Continuation?
+    private var phrase: Phrase?
+    private var muted = false, wait = 0.0             // seconds still to skip: the echo of the last word
     private var voiced = 0.0, silent = 0.0, length = 0.0
     private var last: Task<Void, any Error>?
 
@@ -131,6 +146,13 @@ final class Phrases: @unchecked Sendable {
         guard let copy = buffer.copy() as? AVAudioPCMBuffer else { return }
         nonisolated(unsafe) let b = copy
         queue.async { self.step(b) }
+    }
+
+    func mute(_ on: Bool) {
+        queue.async {
+            if on { if self.feed != nil { self.phrase?.drop(); self.end() }; self.before = [] } else { self.wait = 0.3 }
+            self.muted = on
+        }
     }
 
     func finish() async throws {
@@ -148,6 +170,8 @@ final class Phrases: @unchecked Sendable {
     private func step(_ b: AVAudioPCMBuffer) {
         if whole { if feed == nil { begin() }; feed?.yield(b); return }
         let seconds = Double(b.frameLength) / format.sampleRate, db = level(b)
+        if muted { return }
+        if wait > 0 { wait -= seconds; return }
         let loud = db > max(floor + 12, -50)
         floor = db < floor ? max(db, -75) : min(floor + Float(seconds) * (loud ? 1 : 6), -20)
         if feed == nil {
@@ -167,12 +191,14 @@ final class Phrases: @unchecked Sendable {
         let (stream, feed) = AsyncStream<AVAudioPCMBuffer>.makeStream()
         self.feed = feed
         (silent, length) = (0, 0)
+        let phrase = Phrase()
+        self.phrase = phrase
         let previous = last, locale = self.locale, format = self.format, whole = self.whole
         last = Task {
-            let live: (@Sendable (String) -> Void)? = whole ? nil : { @Sendable text in say("PART " + text) }
+            let live: (@Sendable (String) -> Void)? = whole ? nil : { @Sendable text in phrase.write("PART " + text) }
             let text = try await transcribe(stream, format, locale, live: live)
             _ = try? await previous?.value            // keep the order
-            if whole { say(text) } else if !text.isEmpty { say("TEXT " + text) }
+            if whole { say(text) } else if !text.isEmpty { phrase.write("TEXT " + text) }
         }
     }
 

@@ -75,24 +75,24 @@ def test_spoken_tasks_choose_between_menu_and_window(monkeypatch):
         **ITALIAN[2], "english": "new folder"})
     asked = []
 
-    def decide(task, a, dm, forward=False):
+    def decide(task, a, dm, forward=False, near=None):
         asked.append(task)
         return {"window": window, "node": {"name": "Seen", "role": "AXButton"}, "full": (), "visible": (),
                 "confidence": 0.95 if "sure" in task else 0.4 if "it" in task else 0.75}
     monkeypatch.setattr(assist, "decide", decide)
     get = lambda task: assist.prepare(task, types.SimpleNamespace(app=None), None)
     assert "Nuova cartella" in get("new folder")["text"] and asked == []
-    assert get("minimize nothing") is None and asked == []       # never a guess
+    assert "question" in get("minimize nothing") and asked == []     # never a guess
     assert "Seen" in get("click sure")["text"]
     assert "Nuova cartella" in get("click it")["text"]           # unsure on screen, exact in the menu
     assert "Seen" in get("search nothing")["text"]
     monkeypatch.setattr(menus, "find", lambda task, w: None)
-    assert get("click it") is None                               # below 50% nothing is clicked
+    assert "act" not in get("click it")                          # below 50% nothing is clicked, it asks
     assert get("click sure")["sure"]
 
 
 @pytest.mark.parametrize("confidence,same_name,result", [
-    (0.75, False, "acts"), (0.68, False, "asks"), (0.45, False, None), (0.45, True, "asks")])
+    (0.75, False, "acts"), (0.68, False, "asks"), (0.45, False, "question"), (0.45, True, "asks")])
 def test_an_unsure_choice_asks_first(monkeypatch, confidence, same_name, result):
     import types
     import mac_ui
@@ -106,7 +106,7 @@ def test_an_unsure_choice_asks_first(monkeypatch, confidence, same_name, result)
         "window": window, "node": {"name": "Google", "role": "AXButton"}, "full": (), "visible": (),
         "confidence": confidence, "same_name": same_name})
     action = assist.prepare("click on Google", types.SimpleNamespace(app=None), None)
-    assert (action and ("acts" if action["sure"] else "asks")) == result
+    assert ("question" if "question" in action else "acts" if action["sure"] else "asks") == result
 
 
 @pytest.mark.skipif(not Path(FINDER).exists(), reason="needs a Mac")
