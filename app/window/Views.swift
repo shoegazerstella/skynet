@@ -167,15 +167,18 @@ struct Welcome: View {
     var body: some View {
         VStack(spacing: 14) {
             Spacer(minLength: 0)
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 84, height: 84).accessibilityHidden(true)
+            Image(nsImage: NSApp.applicationIconImage).resizable()
+                .frame(width: assistant.allowed ? 84 : 64, height: assistant.allowed ? 84 : 64).accessibilityHidden(true)
             Text("Say what to click").font(.title2.weight(.semibold))
             Text("Skynet works on the window right behind this one.")
                 .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            HStack(spacing: 6) {
-                ForEach(examples, id: \.self) { example in
-                    Button(example) { assistant.send(example) }
-                        .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small)
-                        .disabled(assistant.phase != .ready)
+            if assistant.allowed {                    // the permission card needs this space
+                HStack(spacing: 6) {
+                    ForEach(examples, id: \.self) { example in
+                        Button(example) { assistant.send(example) }
+                            .buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small)
+                            .disabled(assistant.phase != .ready)
+                    }
                 }
             }
             Spacer(minLength: 0)
