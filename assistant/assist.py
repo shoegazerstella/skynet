@@ -181,7 +181,8 @@ def decide(task, a, dm, forward=False):
     full, visible = (tuple(v + (ox, oy)[i % 2] for i, v in enumerate(choice[k])) for k in ("full", "box"))
     print(f'Choice: "{label(node)}" ({node.get("role_description") or node["role"]}), confidence {confidence:.0%}'
           + ("  LOW: probably a guess" if confidence < a.warn_below else ""))
-    return {"window": window, "node": node, "full": full, "visible": visible, "confidence": confidence}
+    return {"window": window, "node": node, "full": full, "visible": visible, "confidence": confidence,
+            "same_name": len(exact) > 1}        # equal names share the confidence, so it is low even when all fit
 
 
 def menu_risky(task, item):
@@ -278,10 +279,10 @@ def prepare(task, a, dm):
                 "frame": contextlib.nullcontext(), "act": lambda: menus.press(window, item)}
     if not c:
         return None
-    if c["confidence"] < hands_free.UNSURE:
+    if c["confidence"] < hands_free.GUESS and not c.get("same_name"):
         print("Too unsure, so nothing was clicked. Say the name written on it.")
         return None
-    return {"text": f"Click “{label(c['node'])[:40]}”", "sure": not is_risky(task, c["node"]),
+    return {"text": f"Click “{label(c['node'])[:40]}”", "sure": c["confidence"] >= hands_free.UNSURE and not is_risky(task, c["node"]),
             "frame": ui.Highlight(c["visible"]),
             "act": lambda: ui.click(c["window"], c["node"], c["full"], c["visible"])}
 

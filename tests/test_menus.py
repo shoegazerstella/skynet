@@ -87,7 +87,26 @@ def test_spoken_tasks_choose_between_menu_and_window(monkeypatch):
     assert "Nuova cartella" in get("click it")["text"]           # unsure on screen, exact in the menu
     assert "Seen" in get("search nothing")["text"]
     monkeypatch.setattr(menus, "find", lambda task, w: None)
-    assert get("click it") is None                               # below 70% nothing is clicked
+    assert get("click it") is None                               # below 50% nothing is clicked
+    assert get("click sure")["sure"]
+
+
+@pytest.mark.parametrize("confidence,same_name,result", [
+    (0.75, False, "acts"), (0.68, False, "asks"), (0.45, False, None), (0.45, True, "asks")])
+def test_an_unsure_choice_asks_first(monkeypatch, confidence, same_name, result):
+    import types
+    import mac_ui
+    window = {"app": "Safari", "bundle": "com.apple.Safari", "pid": 1, "id": 1, "box": (0, 0, 9, 9)}
+    monkeypatch.setattr(mac_ui, "pick_window", lambda app=None: window)
+    monkeypatch.setattr(mac_ui, "bring_forward", lambda w: w)
+    monkeypatch.setattr(mac_ui, "windows", lambda: [window])
+    monkeypatch.setattr(mac_ui, "Highlight", lambda box: None)
+    monkeypatch.setattr(menus, "find", lambda task, w: None)
+    monkeypatch.setattr(assist, "decide", lambda *a, **k: {
+        "window": window, "node": {"name": "Google", "role": "AXButton"}, "full": (), "visible": (),
+        "confidence": confidence, "same_name": same_name})
+    action = assist.prepare("click on Google", types.SimpleNamespace(app=None), None)
+    assert (action and ("acts" if action["sure"] else "asks")) == result
 
 
 @pytest.mark.skipif(not Path(FINDER).exists(), reason="needs a Mac")

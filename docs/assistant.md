@@ -1,6 +1,6 @@
 # One-click assistant (macOS)
 
-`assist.py` turns the model's letter into one real click. With typed tasks it frames the chosen element in red and **asks every time**. In [hands-free mode](#hands-free-voice) it acts alone unless the action looks risky, and stops as soon as you move the mouse.
+`assist.py` turns the model's letter into one real click. With typed tasks it frames the chosen element in red and **asks every time**. In [hands-free mode](#hands-free-voice) it acts alone unless it is unsure or the action looks risky, and stops as soon as you move the mouse.
 
 ## Set up
 
@@ -53,14 +53,15 @@ By voice: `open Downloads` (also Documents, Desktop, Pictures, Movies, Applicati
 ## How an element is chosen
 
 1. If the task is exactly the name of one element, in English or in the Mac's language, that element is used, without the model.
-2. Otherwise the model chooses. Below 70% confidence hands-free mode does nothing: on the test set only 9 of 23 such answers were right. Above it, 65 of 77 were.
+2. Otherwise the model chooses. In hands-free mode it acts alone from 70% confidence, asks you to press **Confirm** from 50% to 70%, and does nothing below 50%. On the test set 7 of 10 answers between 50% and 70% were right.
+3. If several elements have the same name, the model chooses between them and it always asks when it is below 70%: they share the confidence, so even a good choice looks uncertain.
 
 ## Hands-free (voice)
 
 With `--voice`, or the Voice box in Skynet, it keeps listening in English. Each phrase starts after a short pause. A panel above the Dock, inspired by [Skyfall](https://github.com/PycKamil/skyfall), is small while it listens and grows to show your words and what it is about to do. It has a Pause or **Stop** button and an **✕** that turns everything off. Drag it where you like. It disappears with Skynet.
 
 - **It acts without asking** when the model is at least 70% sure. It first shows the action for 1.2 seconds. On the test set about 1 in 6 of these answers was wrong, so watch the panel and the red frame.
-- **It asks first only for risky words**, such as delete, send or buy, in the task or in the button's name: press **Confirm** on the panel. Without it nothing happens after 8 seconds. A spoken "yes" does not count. A risky button with a harmless name is not recognized.
+- **It asks first when it is not sure** (50% to 70%) **or for risky words**, such as delete, send or buy, in the task or in the button's name: press **Confirm** on the panel. Without it nothing happens after 8 seconds. A spoken "yes" does not count. A risky button with a harmless name is not recognized.
 - **Move the mouse to take over**, press **Stop**, or say "stop". The action is dropped and the microphone goes off. Press **Resume** to go on, then let go of the mouse.
 - Only phrases that start with a command verb count ("open", "click", "search"...). Other talk is ignored, but a video or another person can still say something that sounds like a command.
 - It works in any app that exposes its buttons, one window at a time: the front one, not counting never-act apps such as Claude. If something covers that window, it brings it forward first. The Dock is not included yet.

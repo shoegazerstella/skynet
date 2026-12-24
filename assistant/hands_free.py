@@ -18,7 +18,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 COUNTDOWN = 1.2       # seconds to stop an action by moving the mouse
-UNSURE = 0.7          # below this nothing is clicked: on the test set only 9 of 23 such answers were right
+UNSURE = 0.7          # below this it asks first: on the test set 7 of 10 answers between 50% and 70% were right
+GUESS = 0.5           # below this nothing is clicked
 ASK_SECONDS = 8       # then the answer is no
 READ_SECONDS = 0.6    # a click on Confirm sooner than this is ignored
 GRACE = 1.5           # after a resume, time to let go of the mouse

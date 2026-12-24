@@ -102,7 +102,7 @@ struct MainView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            Text(assistant.voice ? "Keeps listening, in English, and acts without asking unless it looks risky. Move the mouse to take over."
+            Text(assistant.voice ? "Keeps listening, in English, and acts without asking unless it is unsure or it looks risky. Move the mouse to take over."
                                  : "Asks you before every action.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -279,7 +279,7 @@ struct MessageRow: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text("\(sure)%").font(.title3.weight(.semibold)).monospacedDigit()
-                Text(sure < 70 ? "probably a guess" : "confidence").font(.caption)
+                Text(sure < 50 ? "probably a guess" : sure < 70 ? "not sure" : "confidence").font(.caption)
             }
             .foregroundStyle(sure < 70 ? .orange : .secondary)
         }
