@@ -170,3 +170,22 @@ def test_other_words_for_the_same_command(said, task):
     import hands_free as hf
     assert hf.command(said) == task
     assert task or hf.CALLED.match(said) and not hf.CALLED.match("nice weather today")
+
+
+@pytest.mark.parametrize("task,name", [
+    ("click mute", "Unmute"), ("click unlike this song", "Like this song"), ("click like this song", "Unlike this song"),
+    ("turn on the living room light", "Turn off living room light"), ("click install update", "Uninstall update"),
+    ("click save the big document", "Don't save the big document"), ("click show the sidebar panel", "Hide the sidebar panel"),
+    ("click connect the new speaker", "Disconnect the new speaker"), ("click lock the big screen", "Unlock the big screen")])
+def test_the_opposite_is_never_alike(task, name):
+    assert dialog.likeness(task, name) == 0 and dialog.clear(task, [item(name)]) == ([], 0.0)
+
+
+def test_the_content_of_a_field_is_not_said():
+    field = {"role": "AXTextField", "name": "", "description": None, "value": "my secret note"}
+    assert dialog.aloud(field) == "this element" and dialog.aloud({**field, "name": "Title"}) == "Title"
+    assert dialog.aloud({**field, "role": "AXStaticText", "value": "Frosty"}) == "Frosty"
+    rig, said = Rig(), []
+    rig.loop.tell = said.append
+    rig.loop.ask("Click “my secret note”", "Click this element")
+    assert said == ["Click this element? Press Confirm."]

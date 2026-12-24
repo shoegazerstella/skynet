@@ -256,11 +256,11 @@ class HandsFree:
                 return
             self.sleep(0.03)
 
-    def ask(self, text):
-        """True only after a click on Confirm. The mouse may move meanwhile."""
+    def ask(self, text, aloud=None):
+        """True only after a click on Confirm. The mouse may move meanwhile. `aloud` is what to say instead of the text."""
         shown = time.time()
         self.show("confirm", f"{text}?")
-        self.tell(f"{text}? Press Confirm.")
+        self.tell(f"{aloud or text}? Press Confirm.")
         while time.time() < shown + ASK_SECONDS:
             self.hush(stop=False)
             try:
@@ -306,7 +306,7 @@ class HandsFree:
             if action["sure"]:
                 self.show("acting", f"{action['text']} · move the mouse to stop")
                 self.watch(action.get("wait", COUNTDOWN))
-            elif not self.ask(action["text"]):
+            elif not self.ask(action["text"], action.get("aloud")):
                 self.log("Not confirmed. Nothing was done.")
                 self.mouse.rest()
                 return

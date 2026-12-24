@@ -19,6 +19,13 @@ YES = ("yes", "yeah", "yep", "ok", "okay", "that one")
 NUMBERS = (("1", "one", "first"), ("2", "two", "second", "to", "too"), ("3", "three", "third"))
 AROUND = re.compile(r"^(?:yes |the |number |option )+| (?:one|please|button|folder|tab|link)$")
 PLAY = re.compile(r"(?:play|riproduci)\b", re.I)
+# Words that turn a command around: two names that differ in one of these are never alike.
+OPPOSITES = [set(p.split()) for p in ("on off", "show hide", "open close", "start stop", "play pause", "in out", "up down",
+                                      "next previous", "back forward", "left right", "enable disable", "lock unlock", "add remove",
+                                      "expand collapse", "first last", "all none", "accept decline", "accept reject",
+                                      "allow deny", "connect disconnect", "import export", "undo redo")]
+NOT = {"not", "don", "never", "without", "no"}
+PREFIX = ("un", "dis", "de", "non", "in", "re")
 CLEAR, AHEAD = 0.7, 0.2      # a name this much like the request, and this far from the next one, needs no model
 PLAIN = {"play", "riproduci", "by", "di", "click", "press", "tap", "open", "select", "choose", "pick", "show", "find", "on", "in", "to", "of", "for", "and",
          "button", "folder", "tab", "link", "icon", "field", "it", "that", "me", "one", "go", "with"}
@@ -34,8 +41,27 @@ def name_of(node):
     return None
 
 
+def contrary(asked, words):
+    """True when one text may be the opposite of the other, as "mute" and "unmute"."""
+    a, b = set(asked), set(words)
+    if bool(a & NOT) != bool(b & NOT):
+        return True
+    if any((a & p) and (b & p) and not a & b & p for p in OPPOSITES):
+        return True
+    return any(x == p + y or y == p + x for x in a - b for y in b - a for p in PREFIX)
+
+
+def aloud(node):
+    """What may be said of an element. The content of a field is private, so it is only written on the panel."""
+    if node.get("role") == "AXStaticText" and isinstance(node.get("value"), str) and node["value"].strip():
+        return node["value"].strip()[:40]
+    return name_of(node) or "this element"
+
+
 def likeness(task, name):
-    """0 to 1: how much a name looks like what was asked, also when a word was misheard."""
+    """0 to 1: how much a name looks like what was asked, also when a word was misheard. 0 for the opposite."""
+    if contrary(menus.norm(task).split(), menus.norm(name).split()):
+        return 0.0
     asked = [w for w in menus.norm(task).split() if w not in PLAIN]
     words = [w for w in menus.norm(name).split() if w not in PLAIN]
     if not asked or not words:

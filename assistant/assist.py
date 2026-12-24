@@ -316,6 +316,7 @@ def prepare(task, a, dm):
 
     def click(c, sure):
         return {"text": f"{'Play' if c.get('twice') else 'Click'} “{label(c['node'])[:40]}”", "sure": sure and not is_risky(task, c["node"]),
+                "aloud": f"Click {dialog.aloud(c['node'])}",
                 "frame": ui.Highlight(c["visible"]),
                 "act": lambda: ui.click(c["window"], c["node"], c["full"], c["visible"], c.get("twice", False))}
     if menu_only and not item:

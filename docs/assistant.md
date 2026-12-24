@@ -55,7 +55,7 @@ By voice: `open Downloads` (also Documents, Desktop, Pictures, Movies, Applicati
 ## How an element is chosen
 
 1. If the task is exactly the name of one element, in English or in the Mac's language, that element is used, without the model.
-2. If one name is clearly the closest, for example because a word was misheard, that element is used too. `play X` does this only with buttons that say play.
+2. If one name is clearly the closest, for example because a word was misheard, that element is used too, but never when the words differ in an opposite, such as mute and unmute or on and off. `play X` does this only with buttons that say play.
 3. If no control has that name, plain text on the screen counts too, when only one matches exactly (`visible_text.py`). In Spotify and Music, `play Frosty the Snowman`, `play The Christmas Song by Olivia Dean` and `play the fourth song` double-click the title in the list.
 4. Otherwise the model chooses. In hands-free mode it acts alone from 70% confidence, asks you to press **Confirm** from 50% to 70%, and below 50% it clicks nothing and [asks what you meant](#when-it-does-not-understand). On the test set 7 of 10 answers between 50% and 70% were right.
 5. If several elements have the same name, the model chooses between them and it always asks when it is below 70%: they share the confidence, so even a good choice looks uncertain.
@@ -68,7 +68,7 @@ It asks, in writing and, in hands-free mode, also aloud: `I did not find “repo
 - **Answer** with the number, the name, or "no". Another name is tried once. A new command also works. The question stays open for 15 seconds after it was said.
 - A risky choice still needs **Confirm**.
 - "Again" repeats the last command. "Skynet, what can you do?" gets a short answer, and so does a request it does not know, such as "can you sing". Other talk gets none.
-- The microphone is off while Skynet talks, so that it does not hear itself: to stop it then, move the mouse or press the button. The voice is the Mac's own, offline. Turn it off with **Spoken questions** or `--quiet`.
+- The microphone is off while Skynet talks, so that it does not hear itself: to stop it then, move the mouse or press the button. The voice is the Mac's own, offline. It never reads what is written in a field. Turn it off with **Spoken questions** or `--quiet`.
 
 The sentences are fixed: the model is trained to answer only with a letter. Adding the app's name or the previous request to its prompt did not help: 82 of 100 validation answers were right with and without them.
 
