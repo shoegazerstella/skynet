@@ -15,7 +15,7 @@
 <style>
 :root {
   color-scheme: light dark;
-  --cream: #fff1df; --mist: #bcd3d8; --fox: #e9662a; --panel: #28202b;
+  --cream: #fff1df; --mist: #bcd3d8; --fox: #e9662a;
   --top: #f3a76f; --text: #0d3643; --low: #0d3643; --empty: #1d4b59;
   --button: #0d3643; --button-hover: #07242e; --button-text: #fff1df; --frame: #cf1233;
 }
@@ -41,7 +41,7 @@ h1 { font-size: clamp(3rem, 8vw, 6rem); font-weight: 900; line-height: .95; lett
 .needs { margin-top: 1.75rem; font-size: 1rem; }
 .fox { display: block; width: 100%; height: auto; }
 
-.below { background: linear-gradient(var(--top) 14rem, var(--low) 14rem); color: var(--cream); padding-bottom: 7.5rem; }
+.below { background: linear-gradient(var(--top) 14rem, var(--low) 14rem); color: var(--cream); padding-bottom: 3rem; }
 video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 22px; background: var(--low); box-shadow: 0 1.5rem 4rem -1rem #04141c; }
 .caption { margin-top: 1rem; font-size: 1rem; color: var(--mist); }
 
@@ -61,15 +61,13 @@ video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-
 .small { display: flex; gap: 3rem; margin-top: 2.5rem; }
 .small b { display: block; font-size: 2.75rem; font-weight: 900; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .small span { color: var(--mist); font-size: 1rem; }
-footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; font-size: 1rem; color: var(--mist); }
+footer { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem 2rem; text-align: center; text-wrap: balance; font-size: 1rem; color: var(--mist); }
+footer span { flex-basis: 100%; }
 
-/* The same two things you see in the app: a frame on the control, and a panel above the Dock. */
-.frame { position: absolute; border: 4px solid var(--frame); border-radius: 5px; pointer-events: none; opacity: 0; transition: left .5s, top .5s, width .5s, height .5s, opacity .3s; transition-timing-function: cubic-bezier(.3, .8, .3, 1); }
-.frame.on { opacity: 1; }
-.panel { position: fixed; bottom: max(1.25rem, env(safe-area-inset-bottom)); inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 1rem); display: flex; align-items: center; gap: .5rem; background: var(--panel); color: var(--cream); border-radius: 20px; padding: .6rem .6rem .6rem 1.25rem; font-size: 1rem; box-shadow: 0 .75rem 2.5rem #04141c99; }
-.panel p { white-space: nowrap; margin-right: .5rem; min-width: 6.5rem; }
-.panel button { background: #463a4b; border-radius: 12px; padding: .5rem .9rem; font-weight: 600; white-space: nowrap; }
-.panel button:hover { background: #5a4b60; }
+/* The red frame the app draws on the button it is about to click. */
+.download { position: relative; }
+.download::after { content: ""; position: absolute; inset: -8px; border: 4px solid var(--frame); border-radius: 5px; pointer-events: none; animation: aim .5s .5s cubic-bezier(.3, .8, .3, 1) backwards; }
+@keyframes aim { from { opacity: 0; inset: -40px; } }
 
 @media (max-width: 52rem) {
   .hero { grid-template-columns: 1fr; padding-block: 1.25rem 2.25rem; }
@@ -77,15 +75,13 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; font-size: 1rem; color
   h1 { margin: .5rem 0 1rem; }
   .lead { font-size: 1.25rem; }
   .needs { margin-top: 1.25rem; }
-  .below { background: linear-gradient(var(--top) 6rem, var(--low) 6rem); padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+  .below { background: linear-gradient(var(--top) 6rem, var(--low) 6rem); padding-bottom: calc(2.5rem + env(safe-area-inset-bottom)); }
   .numbers { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 2.25rem; padding-block: 3.5rem; }
   .dots { grid-template-columns: repeat(20, 1fr); }
   .small { gap: 2.5rem; margin-top: 2rem; }
-  footer { flex-direction: column; }
+  footer { flex-direction: column; align-items: center; gap: .5rem; }
+  footer span { flex-basis: auto; }
   footer a { padding-block: .35rem; }
-  .panel p { display: none; }
-  .panel { padding: .45rem; font-size: 1rem; }
-  .panel button { min-height: 2.75rem; padding: .5rem .9rem; }
 }
 @media (max-width: 34rem) {
   .wrap { width: calc(100% - 2rem); }
@@ -97,10 +93,8 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; font-size: 1rem; color
   video { border-radius: 14px; }
   .big { font-size: 34vw; }
   .dots { grid-template-columns: repeat(10, 1fr); gap: 1.6vw; }
-  .panel { gap: .3rem; font-size: min(.9375rem, 3.9vw); }
-  .panel button { padding: .5rem min(.5rem, 1.6vw); }
 }
-@media (prefers-reduced-motion: reduce) { .frame { transition: none; } .dots i { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .download::after, .dots i { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -146,51 +140,22 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; font-size: 1rem; color
     <span>It is an experiment, so it starts in test mode, which never clicks.</span>
     <a href="https://github.com/shoegazerstella/skynet#install">macOS blocks it? How to open it</a>
     <a href="https://huggingface.co/shoegazerstella/skynet-qwen3.5-2b">The model</a>
-    <a href="https://en.wikipedia.org/wiki/Red_fox">Page in the demo: Wikipedia, CC BY-SA</a>
+    <a href="https://en.wikipedia.org/wiki/Red_fox">Demo page: Wikipedia, CC&nbsp;BY&#8209;SA</a>
   </footer>
   </div></div>
 </main>
 
-<div class="frame" aria-hidden="true"></div>
-<div class="panel" role="group" aria-label="Try a command">
-  <p id="status" role="status">Try a command</p>
-  <button data-target="demo">“Play demo”</button>
-  <button data-target="download" id="say-download">“Download”</button>
-  <button data-target="source">“See the code”</button>
-</div>
 <script>
-const frame = document.querySelector(".frame"), status = document.getElementById("status");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let target = document.getElementById("download"), timer;
-function place() {
-  const r = target.getBoundingClientRect(), gap = 8;
-  Object.assign(frame.style, { left: r.left + scrollX - gap + "px", top: r.top + scrollY - gap + "px", width: r.width + 2 * gap + "px", height: r.height + 2 * gap + "px" });
-}
-place();
-setTimeout(() => frame.classList.add("on"), calm ? 0 : 600);
-new ResizeObserver(place).observe(document.body);
 // The app does not run on a phone: there, the button shares the link to this page instead.
 if (navigator.maxTouchPoints > 1 && navigator.share && !matchMedia("(any-pointer: fine)").matches) {
   const get = document.getElementById("download");
   get.textContent = "Send it to your Mac";
-  document.getElementById("say-download").textContent = "“Send it”";
   get.addEventListener("click", e => {
     e.preventDefault();
     navigator.share({ title: "Skynet", url: location.origin + location.pathname }).catch(() => {});
   });
 }
-document.querySelectorAll(".panel button").forEach(b => b.addEventListener("click", () => {
-  clearTimeout(timer);
-  target = document.getElementById(b.dataset.target);
-  place();
-  target.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
-  status.textContent = "Found it…";
-  timer = setTimeout(() => {
-    status.textContent = "Clicked";
-    if (target.id === "demo") target.play(); else target.click();
-    timer = setTimeout(() => status.textContent = "Try a command", 2500);
-  }, 1100);
-}));
 const dots = document.querySelector(".dots"), score = document.getElementById("score");
 if (!calm) {
   new IntersectionObserver(([e], watch) => {
