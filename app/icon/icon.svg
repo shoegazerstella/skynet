@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><linearGradient id="4a_fox_refined-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12586A"/><stop offset="1" stop-color="#062A36"/></linearGradient>
+<clipPath id="4a_fox_refined-clip"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath></defs>
+<g clip-path="url(#4a_fox_refined-clip)"><rect x="100" y="100" width="824" height="824" fill="url(#4a_fox_refined-bg)"/>
+
+<g transform="translate(520 528) rotate(-38) scale(.86)" stroke-linejoin="round">
+<path d="M-50 110 C -72 240, -30 330, 62 384 C 108 316, 100 210, 50 110 Z" fill="#E8611A"/><path d="M-20 300 C 0 340, 30 366, 62 384 C 88 346, 98 302, 95 256 C 66 296, 26 312, -20 300 Z" fill="#FFF3E2"/>
+<path d="M0 -330 L262 226 L0 116 L-262 226 Z" fill="#FF7A2F" stroke="#FF7A2F" stroke-width="48"/>
+<path d="M0 -330 L112 -92 C 78 -40, 34 20, 0 112 C -34 20, -78 -40, -112 -92 Z" fill="#FFF3E2" stroke="#FFF3E2" stroke-width="10"/>
+<path d="M156 86 L232 198 L128 152 Z" fill="#7A2E0E" stroke="#7A2E0E" stroke-width="18"/><path d="M-156 86 L-232 198 L-128 152 Z" fill="#7A2E0E" stroke="#7A2E0E" stroke-width="18"/>
+<circle cx="0" cy="-318" r="42" fill="#1B1210"/>
+<circle cx="98" cy="8" r="23" fill="#1B1210"/><circle cx="-98" cy="8" r="23" fill="#1B1210"/>
+<circle cx="103" cy="-1" r="7" fill="#fff"/><circle cx="-93" cy="-1" r="7" fill="#fff"/></g>
+</g></svg>

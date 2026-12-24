@@ -1,0 +1,10 @@
+# What Skynet.app needs to run. requirements.txt adds the tools for data and tests.
+mlx-vlm==0.7.6
+mlx==0.33.0
+transformers==5.27.1
+huggingface_hub
+pillow
+numpy
+pyobjc-framework-Cocoa
+pyobjc-framework-Quartz
+pyobjc-framework-ApplicationServices

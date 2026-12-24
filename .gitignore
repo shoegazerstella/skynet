@@ -1,0 +1,11 @@
+.venv/
+data/
+outputs/
+dist/
+__pycache__/
+.pytest_cache/
+.build/
+colab_lora/
+decision_model_mlx*
+Skynet.app/
+.DS_Store
