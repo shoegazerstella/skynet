@@ -157,7 +157,10 @@ def spoken_name(node):
 
 
 def describe(node):
-    """One element in words for the prompt: `button "Share"`, or `button` without a name."""
+    """One element in words for the prompt: `button "Share"`, or `button` without a name.
+
+    Apps and web pages choose these names, so a name must never become a control token, such as <|im_end|> or <think>.
+    """
     role = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", str(node.get("role") or "").removeprefix("AX")).lower()
     said = norm_text(node.get("role_description") or "")
     if said in WINDOW_BUTTONS:
@@ -165,7 +168,7 @@ def describe(node):
     name = spoken_name(node).replace('"', "'")
     if len(name) > MAX_NAME:
         name = name[:MAX_NAME - 1].rstrip() + "…"
-    return f'{role} "{name}"' if name else role
+    return re.sub(r"<(?=[|/A-Za-z])", "< ", f'{role} "{name}"' if name else role)
 
 
 def flatten(tree):

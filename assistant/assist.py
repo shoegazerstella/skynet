@@ -41,7 +41,7 @@ def is_risky(task, node):
     texts = [str(node.get(k) or "").strip() for k in ("name", "description", "value")]
     if not any(texts):
         return True                     # nothing says what it does
-    text = " ".join(texts + [task])
+    text = " ".join(texts + [dp.spoken_name(node), task])       # also the name that the model sees
     return bool(RISKY & set(dp.norm_text(text).split()))
 
 

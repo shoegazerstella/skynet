@@ -1,4 +1,6 @@
 """The optional list of element names in the prompt."""
+import re
+
 import data_prep as dp
 
 
@@ -31,6 +33,19 @@ def test_describe():
     assert dp.describe(node("AXCheckBox", value="1")) == "check box"         # a state, not a name
     assert dp.describe(node("AXLink", children=[node("AXStaticText", value="News")])) == 'link "News"'
     assert len(dp.describe(node("AXButton", name="x" * 200))) < 70
+
+
+def test_a_name_cannot_hold_a_control_token():
+    for token in ("<|endoftext|>", "<think>", "</think>", "<tool_call>", "<<think>", "<|im_end|>"):
+        said = dp.describe(node("AXButton", name=f"Save {token} now"))
+        assert not re.search(r"<[|/A-Za-z]", said) and said.startswith('button "Save <')
+    assert dp.describe(node("AXButton", name="A > B < 3")) == 'button "A > B < 3"'
+
+
+def test_the_risk_check_reads_the_name_that_the_model_sees():
+    import assist
+    row = node("AXRow", value="1", children=[node("AXStaticText", value="Delete")])
+    assert dp.describe(row) == 'row "Delete"' and assist.is_risky("click it", row)
 
 
 def test_the_value_of_a_password_field_is_never_described():
