@@ -52,7 +52,16 @@ Skipped rows are counted by reason in `data/prepared/stats.json`. The counts do 
 - Each image has the target plus up to 23 others, or up to 24 others in a `0` example.
 - Letters are drawn at random from A-X for every example, so position gives no hint.
 - Each element gets a thin outline, with its letter in a small box outside it. The code picks the spot that hides the least text and detail.
-- The prompt contains the task and general instructions only. It has no element names or roles, so the model must read the image.
+- The training prompt contains the task and general instructions only. In runs 1 and 2 it had no element names or roles, so the model had to read the image. Run 3 added them.
+
+## Element names
+
+`training/add_names.py` adds the role and name of each tagged element to a finished build, as `names` in `metadata_names.jsonl`. It reads them from the original rows; the images do not change. With this field the prompt also lists the elements. Run 1 and run 2 were trained without it.
+
+```bash
+python training/add_names.py --data data/prepared_1280 --split val
+python training/evaluate_model.py --model decision_model_mlx --split val --names
+```
 
 ## `0` examples
 
@@ -94,6 +103,13 @@ Each split folder has PNG files and a `metadata.jsonl` with one record per image
 - **Repeated tasks are checked only among the rows read.** A conflict in a row that was never read goes unnoticed.
 - **Tags can still cover some detail.** Always look at `preview.png` after a build.
 - **The sample is small and filtered.** Results describe clean, left-click cases, not macOS use in general.
+
+## More data for run 3
+
+`data_more.py` adds two sets, in the same format, with `names` in `metadata.jsonl`:
+
+- **4000 training examples** from other rows of GUIrilla's train split, at most 20 per app. Rows already used and apps of the validation and test sets are left out. In a scan of the whole split on 26 December 2026, 9548 distinct examples from 614 training apps passed the checks of the rows, but a few apps have hundreds of them.
+- **500 test examples** from [GUIrilla-Gold](https://huggingface.co/datasets/macpaw-research/GUIrilla-Gold) (CC-BY-NC-4.0), the manually annotated part of GUIrilla's test split. None of its apps is in the train split. Use it only for the final score.
 
 ## Extra training data for run 2
 

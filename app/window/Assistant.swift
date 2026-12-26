@@ -29,6 +29,7 @@ final class Assistant {
     var canRecord = false
     private var session: Session?
     private var partial = ""
+    private var forgotten: Set<String> = []
 
     var running: Bool { phase != .off }
     var allowed: Bool { canControl && canRecord }
@@ -54,8 +55,9 @@ final class Assistant {
 
     /// macOS ties a permission to one exact build. After an update the switch in System Settings still looks on, but
     /// it belongs to the old build: this removes that entry, only for Skynet, so that macOS can ask again.
+    /// Once per start: screen recording is seen only after reopening, so a second press would remove a new permission.
     private func forgetOldBuild(_ service: String) {
-        guard let id = Bundle.main.bundleIdentifier else { return }
+        guard let id = Bundle.main.bundleIdentifier, forgotten.insert(service).inserted else { return }
         let reset = Process()
         reset.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
         reset.arguments = ["reset", service, id]

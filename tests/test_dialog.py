@@ -141,7 +141,7 @@ def test_from_a_window_to_a_click(monkeypatch):
         monkeypatch.setattr(mac_ui, name, fake)
     monkeypatch.setattr(menus, "find", lambda task, w: None)
     monkeypatch.setattr(menus, "app_texts", lambda w: ([], ["Files"]))
-    monkeypatch.setattr(assist, "make_score", lambda dm, task: lambda _, l: {**{x: 0.001 for x in l}, "0": 0.9})
+    monkeypatch.setattr(assist, "make_score", lambda dm, task: lambda _, l, names: {**{x: 0.001 for x in l}, "0": 0.9})
     a = types.SimpleNamespace(app=None, max_side=1024, warn_below=0.7)
     q = assist.prepare("click the report", a, None)
     assert {n for n, _ in q["options"]} == {"Quarterly reports", "Delete reports"} and "in Files" in q["question"]

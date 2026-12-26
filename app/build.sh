@@ -2,17 +2,19 @@
 # Builds Skynet.app, a small window around assistant/assist.py.
 #
 #   app/build.sh          dist/Skynet.app and dist/Skynet.zip: self-contained, for any Apple Silicon Mac
-#   app/build.sh --dev    .build/dev/Skynet.app: uses the Python files and .venv of this folder
+#   app/build.sh --dev    dist/Skynet.app only: uses the Python files and .venv of this folder
 #
 # The app has only a local signature. macOS ties the permissions to the exact build: after building again, press
 # Allow in the app again.
 set -euo pipefail
 project="$(cd "$(dirname "$0")/.." && pwd)"
-version="1.1.0"
+version="1.2.0"
 python_version="3.12"
 dev=false
 [ "${1:-}" = "--dev" ] && dev=true
-$dev && out="$project/.build/dev" || out="$project/dist"
+out="$project/dist"
+# Both builds go to the same place. Two copies of Skynet would share one entry in the permissions, and "Quit & Reopen"
+# in System Settings could open the wrong one.
 app="$out/Skynet.app"
 tmp="$project/.build/app.tmp"
 inside="$tmp/Contents/Resources"
@@ -29,7 +31,7 @@ cat > "$tmp/Contents/Info.plist" <<P
 <key>CFBundleIdentifier</key><string>local.skyfall.skynet</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
-<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleVersion</key><string>3</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSMicrophoneUsageDescription</key><string>To hear the task you say. The audio stays on this Mac.</string>

@@ -1,6 +1,7 @@
 """Finds the trained model, and downloads it from Hugging Face the first time.
 
 Order: SKYNET_MODEL, then decision_model_mlx/ in the project folder, then the folder of the app in Application Support.
+Each model has its own tag on Hugging Face and its own folder, so an update of the app also brings the new model.
 Nothing about the user or the screen is sent: this only downloads public files.
 """
 from __future__ import annotations
@@ -12,7 +13,7 @@ import threading
 from pathlib import Path
 
 REPO = "shoegazerstella/skynet-qwen3.5-2b"
-REVISION = "main"
+REVISION = "run3"          # a tag on Hugging Face. Change it, and publish with it, for every new model
 PROJECT = Path(__file__).resolve().parents[1]
 SUPPORT = Path.home() / "Library" / "Application Support" / "Skynet"
 FILES = ["*.json", "*.jinja", "*.safetensors", "merges.txt", "LICENSE", "README.md"]      # never code
@@ -49,11 +50,31 @@ def find():
         if not complete(chosen):
             raise ModelError(f"No complete model in {chosen}")
         return Path(chosen)
-    return next((f for f in (PROJECT / "decision_model_mlx", SUPPORT / "model") if complete(f)), None)
+    return next((f for f in (PROJECT / "decision_model_mlx", SUPPORT / f"model-{REVISION}") if complete(f)), None)
+
+
+def older():
+    """Complete models that an earlier version of the app downloaded."""
+    return [f for f in sorted(SUPPORT.glob("model*")) if f.is_dir() and f.name != f"model-{REVISION}"
+            and not f.name.endswith(".partial") and complete(f)]
 
 
 def ensure(log=print):
-    return find() or download(SUPPORT / "model", log)
+    """The model of this version, downloaded if needed. Without a connection an older one still works."""
+    found = find()
+    if found:
+        return found
+    old = older()
+    try:
+        new = download(SUPPORT / f"model-{REVISION}", log)
+    except ModelError as e:
+        if not old:
+            raise
+        log(f"{e} Meanwhile Skynet uses the model it already has.")
+        return old[-1]
+    for folder in old:                               # 4.5 GB each, and only this app uses them
+        shutil.rmtree(folder, ignore_errors=True)
+    return new
 
 
 def download(folder, log=print, repo=None, every=1.0):

@@ -6,7 +6,7 @@
 
 The simplest way is Skynet.app: only that app gets the permission, not the whole Terminal. [Install it](../README.md#install) or build it with `app/build.sh`.
 
-It is a window around `assist.py`, with the same questions and the same rules. It works on the window right behind it and starts in voice and test mode: test mode never clicks. Choose **Typing** to write the tasks instead. After an update or a new build, press **Allow…** again for both permissions. With a `--dev` build, whoever can change the Python files in the project folder can use its permissions.
+It is a window around `assist.py`, with the same questions and the same rules. It works on the window right behind it and starts in voice and test mode: test mode never clicks. Choose **Typing** to write the tasks instead. After an update or a new build, press **Allow…** again for both permissions. A `--dev` build replaces `dist/Skynet.app`, so there is only one copy. With it, whoever can change the Python files in the project folder can use its permissions.
 
 In **System Settings > Privacy & Security**, allow the app you run it from (for example Terminal) under **System & App Protection Override** and **Screen & System Audio Recording**. Then quit and reopen that app. On macOS 27.3 the first one is no longer under Accessibility, which only lists assistive apps: click **+**, add the app and choose **Override System Protections**. This permission lets everything started from that app control the Mac, so turn it off when you no longer need it.
 
@@ -57,7 +57,7 @@ By voice: `open Downloads` (also Documents, Desktop, Pictures, Movies, Applicati
 1. If the task is exactly the name of one element, in English or in the Mac's language, that element is used, without the model.
 2. If one name is clearly the closest, for example because a word was misheard, that element is used too, but never when the words differ in an opposite, such as mute and unmute or on and off. `play X` does this only with buttons that say play.
 3. If no control has that name, plain text on the screen counts too, when only one matches exactly (`visible_text.py`). In Spotify and Music, `play Frosty the Snowman`, `play The Christmas Song by Olivia Dean` and `play the fourth song` double-click the title in the list.
-4. Otherwise the model chooses. In hands-free mode it acts alone from 70% confidence, asks you to press **Confirm** from 50% to 70%, and below 50% it clicks nothing and [asks what you meant](#when-it-does-not-understand). On the test set 7 of 10 answers between 50% and 70% were right.
+4. Otherwise the model chooses, from the screenshot and a list with the role and name of each tagged element (`--no-names` leaves the list out). In hands-free mode it acts alone from 70% confidence, asks you to press **Confirm** from 50% to 70%, and below 50% it clicks nothing and [asks what you meant](#when-it-does-not-understand). On the test set 7 of 10 answers between 50% and 70% were right.
 5. If several elements have the same name, the model chooses between them and it always asks when it is below 70%: they share the confidence, so even a good choice looks uncertain.
 
 ## When it does not understand

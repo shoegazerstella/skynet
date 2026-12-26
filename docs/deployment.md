@@ -31,7 +31,7 @@ hf auth login
 python training/publish_model.py --public
 ```
 
-It uploads the model and `model_card.md` to the repository named in `model_files.py`. The app downloads without an account, so the repository must be public. Without `--public` a new repository stays private.
+First set a new `REVISION` in `assistant/model_files.py`: every model has its own tag, and the app downloads a model again when the tag changes. The command uploads the model and `model_card.md` to the repository named there, and adds the tag. The app downloads without an account, so the repository must be public. Without `--public` a new repository stays private.
 
 ## 4. Build and release the app
 

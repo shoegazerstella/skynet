@@ -1,5 +1,7 @@
 # Results
 
+The released model is run 3, on the Mac, at 1024 px and with the names of the controls, as in the app: **84 of 100** on the test set and **458 of 500 (92%)** on GUIrilla-Gold. All these apps are absent from the training data.
+
 ## Run 1: 500 GUIrilla examples (Colab, 24 December 2026)
 
 Training took the test score from **40% to 75%**, on apps the model had never seen in training.
@@ -59,6 +61,30 @@ Done on 24 December 2026 with `decision_model_v2.ipynb`. It started from the LoR
 
 With 100 test examples, a change of a few points can be chance.
 
+## Run 3: element names and more data
+
+Done on 26 December 2026 with `decision_model_v3.ipynb`. It started from the LoRA of run 2 and made one pass over 4500 GUIrilla examples ([how they were prepared](data.md)). 563 steps, about 93 minutes on a free T4.
+
+**It is clearly better on the larger test.** All scores are from the Mac, at 1024 px, on the same examples:
+
+| | Run 2, without names | Run 2, with names (used before) | Run 3, with names |
+|---|---|---|---|
+| Gold, right (n=500) | 427 | 435 | **458** |
+| Gold, "0" cases (n=60) | 48 | 33 | **55** |
+| Gold, confidence >= 0.7: answers, wrong | 425, 26 wrong | 425, 25 wrong | 456, 25 wrong |
+| Gold, confidence >= 0.9: answers, wrong | 361, 13 wrong | 353, 10 wrong | 418, 11 wrong |
+| Test, right (n=100) | 72 | 80 | **84** |
+| Test, confidence >= 0.7: answers, wrong | 71, 11 wrong | 78, 8 wrong | 86, 7 wrong |
+| Validation, right (n=100) | 80 | 81 | **84** |
+
+- **Change against run 2 with names:** +4.6 points [+2.0, +7.4] on Gold, +4 points [-1, +10] on test. The second one alone could be chance.
+- **It answers more often with confidence, with about as many mistakes:** on Gold, 456 answers at 70% or more instead of 425, with 25 wrong in both cases.
+- **It is much better at saying that no tagged control fits.** With names, run 2 had become worse at this.
+- **On validation it was wrong more often at 70% confidence or more:** 11 of 93, against 9 of 82 for run 2 with names. The larger tests do not show this.
+- **Without names,** run 3 gets 80 on test and 81 on validation.
+- Colab closed the session after the training, so its final report is missing. The scores above come from `evaluate_model.py`.
+- Not checked yet: the whole windows below and the same live tasks as run 2.
+
 ## Speed and live tests on the Mac
 
 On 27 crowded windows from validation apps (25 to 47 elements, all of them candidates; `whole_windows.py`), one run each:
@@ -72,6 +98,18 @@ On 27 crowded windows from validation apps (25 to 47 elements, all of them candi
 The sample is too small to tell 16 from 18. Other number formats (float16, 8 bit) were not faster. On the 100 test examples at 1024 px, answers at 70% confidence or more were right 85.9% of the time.
 
 Live, checked on the real windows: Finder new window, open Downloads, open Documents, scroll, show as icons, go back, minimize; Safari web search and scroll. Moving the mouse stopped it. Not yet checked live: clicks inside web pages, tabs, closing an app, confirming a risky action.
+
+## Element names in the prompt
+
+The assistant also gives the model the role and name of each tagged element, such as `T: button "Support"`. Run 2 was not trained with this list; run 3 was. Run 2 on the 100 validation examples, on the Mac (26 December 2026):
+
+| | Without names | With names | Change |
+|---|---|---|---|
+| Right, 1280 px | 82 | 84 | +2 [-3, +7] |
+| Right, 1024 px (used by the app) | 80 | 81 | +1 [-5, +7] |
+| Confidence >= 0.7, 1024 px: answers, wrong | 82, 7 wrong | 82, 9 wrong | |
+
+**No clear gain without new training.** At 1280 px, the right answers went from 50 to 54 of the 60 targets with a name, and from 22 to 21 of the 28 without one. The list adds about 0.03 s per look.
 
 ## Version 1.1.0 against 1.0.0
 

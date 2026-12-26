@@ -59,12 +59,12 @@ def find_candidates(tree):
     return window, kept, texts
 
 
-def choose(img, window, items, texts, score, rng=None):
+def choose(img, window, items, texts, score, rng=None, names=False):
     """Pick one element, or None. `score(image, letters)` returns {letter or "0": probability}.
 
     The model sees at most 24 tags at a time, as in training. With more elements, each group
     has its own round and the winners meet in a final one. log["ranked"] has every element seen, with its last
-    probability, the most likely first.
+    probability, the most likely first. With `names`, score also gets {letter: description of the element}.
     """
     rng = rng or random.Random(0)
     log = {"rounds": 0, "undrawable": [], "ranked": []}
@@ -83,7 +83,8 @@ def choose(img, window, items, texts, score, rng=None):
                 rest.append(group.pop(e.args[1]))
                 continue
             log["rounds"] += 1
-            p = score(tagged, sorted(letters))
+            said = ({l: dp.describe(i["node"]) for i, l in zip(group, letters)},) if names else ()
+            p = score(tagged, sorted(letters), *said)
             best = max(p, key=p.get)
             seen.update({id(i): (i, p[l]) for i, l in zip(group, letters)})
             log["ranked"] = sorted(seen.values(), key=lambda s: -s[1])
@@ -126,10 +127,10 @@ def make_score(dm, task):
     import tempfile
     from metrics import predict_from_logits
 
-    def score(image, letters):
+    def score(image, letters, names=None):
         with tempfile.NamedTemporaryFile(suffix=".png") as f:
             image.save(f.name)
-            logits = np.array(dm.answer_logits({"path": f.name, "task": task}))
+            logits = np.array(dm.answer_logits({"path": f.name, "task": task, "names": names}))
         record = {"file_name": "", "letters": letters}
         return {o: predict_from_logits(logits, {**record, "answer": o}, dm.token_ids)["p_correct"]
                 for o in [*letters, NONE]}
@@ -192,7 +193,8 @@ def decide(task, a, dm, forward=False, near=None):
     else:
         img = dp.fit_image(ui.capture(window), a.max_side)
         t_read = time.time() - t
-        choice, confidence, log = choose(img, box, items, texts, make_score(dm, task))
+        choice, confidence, log = choose(img, box, items, texts, make_score(dm, task),
+                                         names=getattr(a, "names", True))
         print(f"{window['app']}: {len(items)} elements, {log['rounds']} model round(s), "
               f"{t_read:.1f} s to read + {time.time() - t - t_read:.1f} s to choose")
     if tree["truncated"] or log["undrawable"]:
@@ -341,6 +343,7 @@ def main():
     p.add_argument("--app", help="app name, for example Safari")
     p.add_argument("--model", default=None, help="model folder or name (default: the trained model, see model_files.py)")
     p.add_argument("--max-side", type=int, default=1024, help="longest side of the image; trained at 1280, 1024 is faster")
+    p.add_argument("--no-names", dest="names", action="store_false", help="do not give the model the names of the elements")
     p.add_argument("--warn-below", type=float, default=0.7)
     p.add_argument("--voice", action="store_true", help="hands-free: keep listening, act without asking unless risky")
     p.add_argument("--quiet", action="store_true", help="with --voice: only write the answers, do not say them")

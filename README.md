@@ -6,7 +6,7 @@ A Mac app that looks at a window and clicks what you ask for, by voice or by typ
 
 A small vision-language model (Qwen3.5-2B, fine-tuned) sees the window with a letter on each control and answers with one letter. Skynet frames that control, asks you, and clicks it. When it does not understand, it asks what you meant, in writing and aloud.
 
-> **It is an experiment, and it makes mistakes.** On the test set 74% of the answers were right. It starts in test mode, which never clicks. See [Results](docs/results.md).
+> **It is an experiment, and it makes mistakes.** On two test sets 84% and 92% of the answers were right. It starts in test mode, which never clicks. See [Results](docs/results.md).
 
 [![Skynet opens the browser, searches red fox on Wikipedia and calculates 7 × 6, by voice](docs/demo.gif)](docs/demo.mp4)
 
@@ -60,9 +60,9 @@ app/build.sh                           # self-contained app, in dist/
 Skynet does not use a ready-made model: it uses our own fine-tuned version of **Qwen3.5-2B**, an open vision-language model.
 
 - **What it learned.** One task: look at a window with a letter on each control, read a request such as "open the search field", and answer with the letter of the right control, or `0` if none fits.
-- **How.** With a LoRA: the original weights stay frozen, and training only learns a small set of extra weights, the adapter. We trained it in two runs: 500 examples from GUIrilla-Task, then those 500 again plus 1000 from Screen2AX.
+- **How.** With a LoRA: the original weights stay frozen, and training only learns a small set of extra weights, the adapter. We trained it in three runs: 500 examples from GUIrilla-Task, then those 500 again plus 1000 from Screen2AX, then 4500 from GUIrilla-Task with the name of each control in the prompt.
 - **What the app downloads.** The adapter is already merged into the original weights, so it is one complete 4.5 GB model for Apple's MLX, with no separate LoRA file to load.
-- **What changed.** On 100 test examples, from apps it had never seen in training, the right answers went from **40%** with the original model to **74%**. See [Results](docs/results.md).
+- **What changed.** On 100 test examples, from apps it had never seen in training, the right answers went from **40%** with the original model to **84%**. On 500 more examples it got **92%**. See [Results](docs/results.md).
 
 ## Fine-tune the model
 
@@ -80,7 +80,7 @@ You can repeat the training or continue with your own data. Training runs on a f
    ```bash
    python training/evaluate_model.py --model decision_model_mlx
    ```
-4. **Use it.** `assist.py` and the `--dev` app use `decision_model_mlx/` when it exists. To publish it for the released app, change `REPO` in `assistant/model_files.py` and run `training/publish_model.py`.
+4. **Use it.** `assist.py` and the `--dev` app use `decision_model_mlx/` when it exists. To publish it for the released app, change `REPO` and `REVISION` in `assistant/model_files.py` and run `training/publish_model.py`.
 
 To train on your own examples, produce the same format: an image with letter tags, a task and the right letter. It is described in [Data](docs/data.md#output-format). The settings and the checks are in [Training](docs/training.md).
 
@@ -92,7 +92,7 @@ To train on your own examples, produce the same format: an image with letter tag
 
 ## Licenses
 
-- **Code:** [MIT](LICENSE), except the training notebook and `training/build_notebook_v2.py`: they are modified from an [Unsloth notebook](https://github.com/unslothai/notebooks), LGPL-3.0.
+- **Code:** [MIT](LICENSE), except the training notebooks and their generators, `training/build_notebook_v2.py` and `build_notebook_v3.py`: they are modified from an [Unsloth notebook](https://github.com/unslothai/notebooks), LGPL-3.0.
 - **Model:** CC-BY-NC-4.0, **non-commercial use only**, because of the [GUIrilla-Task](https://huggingface.co/datasets/macpaw-research/GUIrilla-Task) training data. The base model is Apache-2.0.
 
 Inspired by [Skyfall](https://github.com/PycKamil/skyfall).

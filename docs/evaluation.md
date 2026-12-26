@@ -6,6 +6,8 @@ This page explains how the model is scored. The scores are in [Results](results.
 
 The same 100 test examples are scored before and after training. The test apps do not appear in the training data.
 
+Run 3 is also scored on 500 examples from [GUIrilla-Gold](https://huggingface.co/datasets/macpaw-research/GUIrilla-Gold), again from apps that are not in the training data. With five times the examples, this score is less uncertain. The app gives the model the names of the controls, so its score is the one with `--names`.
+
 For each example, the model reads the image and task with `enable_thinking=False`. We take its scores (logits) for the next token, keep only the letters shown in that image plus `0`, and apply a softmax. The highest probability is the prediction, and that probability is the confidence.
 
 The model therefore cannot give an invalid answer. This also means the score does not show whether free text generation would return a clean single letter.

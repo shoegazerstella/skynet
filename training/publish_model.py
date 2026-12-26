@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assistant"))
-from model_files import PROJECT, REPO, complete
+from model_files import PROJECT, REPO, REVISION, complete
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -22,7 +22,10 @@ if __name__ == "__main__":
     api = HfApi()
     api.create_repo(REPO, private=True, exist_ok=True)
     api.upload_file(path_or_fileobj=Path(__file__).with_name("model_card.md"), path_in_repo="README.md", repo_id=REPO)
-    api.upload_folder(folder_path=folder, repo_id=REPO, ignore_patterns=["README.md", ".*"])
+    if any(t.name == REVISION for t in api.list_repo_refs(REPO).tags):
+        sys.exit(f"ERROR: {REVISION} is already published. Set a new REVISION in model_files.py for a new model.")
+    done = api.upload_folder(folder_path=folder, repo_id=REPO, ignore_patterns=["README.md", ".*"])
+    api.create_tag(REPO, tag=REVISION, revision=done.oid)      # the app downloads this tag
     if a.public:
         api.update_repo_settings(REPO, private=False)
     print(f"https://huggingface.co/{REPO} ({'private' if api.model_info(REPO).private else 'public'})")

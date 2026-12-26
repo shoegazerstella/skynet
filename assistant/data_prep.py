@@ -55,6 +55,8 @@ PROMPT = (
     "Which element should be clicked to do the task? Answer with its letter only. "
     "If the right element has no tag, answer 0."
 )
+NAMED = "The marked elements, as the app describes them:\n{lines}\n"      # optional, before the question
+MAX_NAME = 50          # characters of a name in the prompt
 
 
 # ---------------------------------------------------------------- parsing
@@ -121,7 +123,7 @@ def norm_text(value):
 
 
 def node_labels(node):
-    """Human-readable labels of a node (used only for ambiguity checks, never in the prompt)."""
+    """Human-readable labels of a node (used only for ambiguity checks; describe() makes the text for the prompt)."""
     out = set()
     name = node.get("name") or ""
     if not str(name).startswith("empty-name"):
@@ -133,6 +135,37 @@ def node_labels(node):
         out.add(norm_text(node["role_description"]))
     out.discard("")
     return out
+
+
+def spoken_name(node):
+    """The name to show for a node: its own, or the first text inside it. "" when the app gives none."""
+    def clean(value):
+        value = " ".join(str(value or "").replace("_", " ").split())     # the dataset has _ for spaces
+        return "" if value.startswith(("empty-name", "empty name")) or not re.search(r"\w", value) else value
+
+    keys = ["name", "description"]
+    if node.get("role") in TEXT_ROLES | {"AXTextField", "AXSearchField", "AXTextArea", "AXComboBox", "AXPopUpButton"}:
+        keys.append("value")                         # elsewhere the value is a state, such as 0 or 1
+    for key in keys:
+        if isinstance(node.get(key), str) and clean(node[key]):
+            return clean(node[key])
+    for child in node.get("children") or []:
+        found = spoken_name(child) if isinstance(child, dict) and not node.get("secure") else ""
+        if found:
+            return found
+    return ""
+
+
+def describe(node):
+    """One element in words for the prompt: `button "Share"`, or `button` without a name."""
+    role = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", str(node.get("role") or "").removeprefix("AX")).lower()
+    said = norm_text(node.get("role_description") or "")
+    if said in WINDOW_BUTTONS:
+        return said
+    name = spoken_name(node).replace('"', "'")
+    if len(name) > MAX_NAME:
+        name = name[:MAX_NAME - 1].rstrip() + "…"
+    return f'{role} "{name}"' if name else role
 
 
 def flatten(tree):
@@ -418,30 +451,32 @@ def make_example(info, img, rng, none_case=False, max_side=1024):
         "answer": answer, "letters": sorted(letters),
         "boxes": {l: [round(v, 1) for v in b] for l, b in zip(letters, boxes)},
         "target_box": [round(v, 1) for v in target_px],
+        "names": {l: describe(c["node"]) for l, c in zip(letters, chosen)},
     }
 
 
 # ---------------------------------------------------------------- reading and splitting
 
-def stream_rows(split, seed=0, max_groups=None, workers=6):
-    """Yield raw rows from many shards. Reads one ~50-row group at a time over HTTP and only
+def stream_rows(split, seed=0, max_groups=None, workers=6, repo=REPO, n_shards=None, label=None):
+    """Yield raw rows from many shards. `label` replaces the split name in each row's `source`. Reads one ~50-row group at a time over HTTP and only
     the needed columns, so the full-screen `image` column is never downloaded."""
     import pyarrow.parquet as pq
     from huggingface_hub import HfFileSystem
     from concurrent.futures import ThreadPoolExecutor
-    shards = list(range(N_SHARDS[split]))
+    n_shards = n_shards or N_SHARDS[split]
+    shards = list(range(n_shards))
     random.Random(seed).shuffle(shards)
 
     def read(job):
         group, s = job
-        path = f"datasets/{REPO}/data/{split}-{s:05d}-of-{N_SHARDS[split]:05d}.parquet"
+        path = f"datasets/{repo}/data/{split}-{s:05d}-of-{n_shards:05d}.parquet"
         with HfFileSystem().open(path, block_size=2 ** 20) as f:
             pf = pq.ParquetFile(f)
             if group >= pf.metadata.num_row_groups:
                 return None
             rows = pf.read_row_group(group, columns=COLUMNS).to_pylist()
         for i, row in enumerate(rows):
-            row["source"] = f"{split}-{s:05d}/{group}/{i}"
+            row["source"] = f"{label or split}-{s:05d}/{group}/{i}"
         return rows
 
     done = 0
@@ -591,10 +626,10 @@ def check(records):
                 assert all(containment(r["target_box"], b) < 0.35 for b in r["boxes"].values())
 
 
-def load_split(data_dir, split):
+def load_split(data_dir, split, file="metadata.jsonl"):
     folder = Path(data_dir) / split
     out = []
-    with open(folder / "metadata.jsonl") as f:
+    with open(folder / file) as f:
         for line in f:
             r = json.loads(line)
             r["path"] = str(folder / r["file_name"])
@@ -603,7 +638,13 @@ def load_split(data_dir, split):
 
 
 def prompt_for(record):
-    return PROMPT.format(task=record["task"])
+    """The text for the model. A record with `names` ({letter: description}) also lists the marked elements."""
+    text = PROMPT.format(task=record["task"])
+    if not record.get("names"):
+        return text
+    lines = "\n".join(f"{l}: {record['names'][l]}" for l in sorted(record["names"]))
+    start, question = text.rsplit("Which element should be clicked", 1)
+    return f"{start}{NAMED.format(lines=lines)}Which element should be clicked{question}"
 
 
 def check_single_tokens(tokenizer):
